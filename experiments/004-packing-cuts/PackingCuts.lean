@@ -715,4 +715,35 @@ theorem finite_sharp_family (k h r : Nat) (hk : 1≤k) (hh : 1≤h) :
 #print axioms line_packing_attains
 #print axioms finite_sharp_family
 
+
+/-- No smaller rational coefficient works, even with an arbitrary fixed
+    additive constant. The inequality is cleared of denominators:
+    q * D <= p * h + A. We explicitly produce a finite witness violating it. -/
+theorem no_smaller_rational_slope (k r p q A : Nat) (hk : 1≤k)
+    (hc : p < q*(k+1)*cap r) :
+    ∃ h : Nat, 1≤h ∧
+      (∀ ps, Packing (lineMetric ((k+1)*h) (r+1)) k ps → ps.length≤h) ∧
+      (∃ ps, Packing (lineMetric ((k+1)*h) (r+1)) k ps ∧ ps.length=h) ∧
+      (∃ xs, xs.Nodup ∧ xs.length=r ∧
+        p*h+A < q*energy (lineMetric ((k+1)*h) (r+1)).d xs) := by
+  let h := A+q*2*cap r+1
+  have hh : 1≤h := by dsimp [h]; omega
+  obtain ⟨hp,ha,xs,hn,hxs,he⟩ := finite_sharp_family k h r hk hh
+  refine ⟨h,hh,hp,ha,xs,hn,hxs,?_⟩
+  have hN : 2≤(k+1)*h := by
+    have ht := Nat.mul_le_mul (show 2≤k+1 by omega) hh
+    simpa using ht
+  have hsum : q*((k+1)*h-2)*cap r+q*2*cap r = q*(k+1)*cap r*h := by
+    calc
+      _ = q*(((k+1)*h-2)+2)*cap r := by simp only [Nat.mul_add,Nat.add_mul]
+      _ = q*((k+1)*h)*cap r := by rw [Nat.sub_add_cancel hN]
+      _ = _ := by ac_rfl
+  have hm := Nat.mul_le_mul_right h (show p+1≤q*(k+1)*cap r by omega)
+  rw [Nat.add_mul,Nat.one_mul] at hm
+  rw [he,Nat.mul_add,← Nat.mul_assoc]
+  dsimp [h] at *
+  omega
+
+#print axioms no_smaller_rational_slope
+
 end PackingCuts.Sharpness
