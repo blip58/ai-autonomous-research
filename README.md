@@ -1,18 +1,24 @@
 # AI Autonomous Research
 
-An exploratory AI-assisted research notebook, inspired by [codex-research-pipeline](https://github.com/wjmdd/codex-research-pipeline). This repository is independent of that project.
+An AI-assisted exploratory research notebook inspired by [codex-research-pipeline](https://github.com/wjmdd/codex-research-pipeline), independent of that project.
 
-## Experiments
+## Experiment 001 — bounded variance and transport stability (v2)
 
-- [001 — Variance stability on the unit interval](experiments/001-variance-stability/theorem.md): a sharp Wasserstein–variance inequality, with an exact finite search and a natural-language proof. Novelty is not established. The Lean file covers only the algebraic core and has not been compiled.
+- [Research note and two proofs](experiments/001-variance-stability/theorem.md)
+- [Literature and novelty audit](experiments/001-variance-stability/references.md)
+- [Exact test results](experiments/001-variance-stability/results.txt)
+- [Lean algebra and finite weighted Jensen](experiments/001-variance-stability/VarianceStability.lean)
+
+The bound is sharp; all equality cases are characterized. An independent CDF proof gives a nonnegative remainder decomposition and extensions to arbitrary bounded intervals and finite Wasserstein orders. The derivation is elementary from classical identities: novelty is **not established**.
 
 ## Reproduce
 
 ```sh
-python -m pip install sympy
+python -m pip install -r requirements.txt
 python experiments/001-variance-stability/variance_check.py
+lake update
+lake exe cache get
+lake env lean experiments/001-variance-stability/VarianceStability.lean
 ```
 
-To attempt Lean validation, place the Lean file in a compatible Mathlib project and run `lake env lean VarianceStability.lean` from that project. A successful compilation would certify the scalar lemma, not the full probabilistic reduction.
-
-AI-generated exploratory work; human review, literature review and full formalization remain outstanding.
+Lean/Mathlib are pinned to v4.28.0. Lean sources are drafts until a successful compile is recorded; they cover scalar reductions and finite weighted Jensen, not the complete measure-theoretic statement. Human review and comprehensive literature review remain outstanding.

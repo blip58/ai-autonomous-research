@@ -1,30 +1,46 @@
 from itertools import combinations_with_replacement
+from fractions import Fraction as Q
+from collections import Counter
 import sympy as s
-from fractions import Fraction
-import math
-# Exact integer arithmetic for empirical probability distributions on {0,.1,...,1}.
-total=0; eq=0
-for n in (2,4,6,8):
-    count=equal=0
-    for xs in combinations_with_replacement(range(11),n):
-        D=n*10
-        v=n*sum(x*x for x in xs)-sum(xs)**2
-        w=sum(xs[:n//2])+sum(10-x for x in xs[n//2:])
-        gap=D*D//4-v-w*w
-        assert gap>=0, (xs,gap)
-        count+=1; equal+=gap==0
-    print(f'n={n}: {count} distributions, {equal} equality cases, 0 counterexamples')
-    total+=count; eq+=equal
-print(f'Total: {total}; equality: {eq}; counterexamples: 0')
-# Verify exact polynomial decomposition of the universal proof's scalar core.
-a,m,b,L,U=s.symbols('a m b L U',real=True)
-var=(L+U)/2+(b-a)**2/4
-w=(1+a-b)/2
-rhs=(a*(b-m)+(1-b)*(m-a)+(a*(m-a)-L)+((b-m)*(1-b)-U))/2
-assert s.expand(s.Rational(1,4)-var-w**2-rhs)==0
-print('Symbolic identity: PASS')
-# Exact sharpness for all rational Bernoulli weights in this grid.
-for k in range(101):
-    p=Fraction(k,100)
-    assert p*(1-p)+(p-Fraction(1,2))**2==Fraction(1,4)
-print('Sharpness: PASS (101 rational Bernoulli weights)')
+
+# Exact integer arithmetic for empirical CDFs on {0,1/k,...,1}.
+def check(n, k):
+    count = equal = 0
+    for xs in combinations_with_replacement(range(k+1), n):
+        freq = Counter(xs)
+        c = 0
+        z = []
+        for j in range(k):
+            c += freq[j]
+            z.append(abs(2*c-n))
+        v_num = n*sum(x*x for x in xs)-sum(xs)**2
+        # denominator 4*n^2*k^2 for the deficit
+        w_num = sum(z)
+        gap = n*n*k*k-4*v_num-w_num*w_num
+        assert gap >= 0, (n,k,xs)
+        jensen = k*sum(t*t for t in z)-w_num*w_num
+        pair = n*n*k*k-k*sum(t*t for t in z)-4*v_num
+        assert jensen >= 0 and pair >= 0 and gap == jensen+pair
+        equality = xs[0]==xs[-1] or all(x in (0,k) for x in xs)
+        assert (gap==0)==equality
+        count += 1
+        equal += gap==0
+    return count,equal
+
+if __name__ == '__main__':
+    total = eq = 0
+    for n in range(1,9):
+        c,e=check(n,10)
+        print(f'n={n}, grid=10: {c} distributions, {e} equality cases')
+        total+=c;eq+=e
+    print(f'Total: {total}; equality: {eq}; counterexamples: 0')
+    a,m,b,L,U=s.symbols('a m b L U',real=True)
+    var=(L+U)/2+(b-a)**2/4
+    w=(1+a-b)/2
+    rhs=(a*(b-m)+(1-b)*(m-a)+(a*(m-a)-L)+((b-m)*(1-b)-U))/2
+    assert s.expand(s.Rational(1,4)-var-w**2-rhs)==0
+    print('Original scalar identity: PASS')
+    for k in range(101):
+        p=Q(k,100)
+        assert p*(1-p)+(p-Q(1,2))**2==Q(1,4)
+    print('Sharpness: PASS (101 rational Bernoulli weights)')

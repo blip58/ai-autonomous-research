@@ -1,7 +1,11 @@
-n=2: 66 distributions, 12 equality cases, 0 counterexamples
-n=4: 1001 distributions, 14 equality cases, 0 counterexamples
-n=6: 8008 distributions, 16 equality cases, 0 counterexamples
-n=8: 43758 distributions, 18 equality cases, 0 counterexamples
-Total: 52833; equality: 60; counterexamples: 0
-Symbolic identity: PASS
+n=1, grid=10: 11 distributions, 11 equality cases
+n=2, grid=10: 66 distributions, 12 equality cases
+n=3, grid=10: 286 distributions, 13 equality cases
+n=4, grid=10: 1001 distributions, 14 equality cases
+n=5, grid=10: 3003 distributions, 15 equality cases
+n=6, grid=10: 8008 distributions, 16 equality cases
+n=7, grid=10: 19448 distributions, 17 equality cases
+n=8, grid=10: 43758 distributions, 18 equality cases
+Total: 75581; equality: 116; counterexamples: 0
+Original scalar identity: PASS
 Sharpness: PASS (101 rational Bernoulli weights)
