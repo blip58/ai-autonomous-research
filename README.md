@@ -2,6 +2,21 @@
 
 An AI-assisted exploratory research notebook inspired by [codex-research-pipeline](https://github.com/wjmdd/codex-research-pipeline), independent of that project.
 
+## Experiments 005–008 — named conjecture round (four Lean jobs passed)
+
+[![Named conjecture partial results](https://github.com/blip58/ai-autonomous-research/actions/workflows/named-conjectures.yml/badge.svg)](https://github.com/blip58/ai-autonomous-research/actions/workflows/named-conjectures.yml)
+
+| Project | Result | Research status |
+|---|---|---|
+| [005 — Erdős 424](experiments/005-erdos-424/README.md) | At least 3^j distinct generated integers ≤40·8^j | Weaker than known 2026 result |
+| [006 — Erdős–Straus](experiments/006-erdos-straus/README.md) | All integers n≥2 outside 1 mod 24 have a solution | Classical partial result |
+| [007 — Collatz](experiments/007-collatz-certificates/README.md) | Infinite residue-class descent certificate calculus | Classical method; conjecture remains open |
+| [008 — TxGraffiti 4](experiments/008-txgraffiti-4/README.md) | All friendship graphs F_m, m≥4, refute the proposed inequality | Independent formalization of known refutation |
+
+[Successful four-job Lean run](https://github.com/blip58/ai-autonomous-research/actions/runs/48966154926) · [Axiom audit and verification record](experiments/NAMED-CONJECTURES-VERIFICATION.md).
+
+No claim of four new conjecture solutions: this round verifies two classical partial results, an elementary lower bound weaker than a known result, and a known complete refutation.
+
 ## Experiment 004 — general multipoint packing bound (optimal leading coefficient, Lean verified)
 
 [![Packing cut bound](https://github.com/blip58/ai-autonomous-research/actions/workflows/packing-cuts.yml/badge.svg)](https://github.com/blip58/ai-autonomous-research/actions/workflows/packing-cuts.yml)
