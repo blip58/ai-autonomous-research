@@ -1,9 +1,9 @@
 import Lean
 import Std
 
-namespace Erdos423
+namespace Erdos424
 
-/-- The set in Erdős problem 423: start at 2,3 and close under xy-1
+/-- The set in Erdős problem 424: start at 2,3 and close under xy-1
     for distinct elements x,y. -/
 inductive Generated : Nat → Prop
   | two : Generated 2
@@ -123,16 +123,19 @@ theorem count_mono_step (n : Nat) : count n ≤ count (n+1) := by
     cases n with
     | zero => decide
     | succ n =>
-      have h := count_rec n
+      change count (n+2) ≤ count (n+3)
+      rw [count_rec]
       omega
 
 theorem count_growth (n : Nat) : 3*count (n+3) ≤ count (n+6) := by
   have h0 := count_rec n
-  have h1 := count_rec (n+1)
-  have h2 := count_rec (n+2)
-  have h3 := count_rec (n+3)
+  have h1 : count (n+4)=count (n+3)+count (n+1) := by
+    simpa [Nat.add_assoc] using count_rec (n+1)
+  have h2 : count (n+5)=count (n+4)+count (n+2) := by
+    simpa [Nat.add_assoc] using count_rec (n+2)
+  have h3 : count (n+6)=count (n+5)+count (n+3) := by
+    simpa [Nat.add_assoc] using count_rec (n+3)
   have hm := count_mono_step n
-  have hm' := count_mono_step (n+1)
   omega
 
 theorem count_exp (j : Nat) : 3^j ≤ count (3*j+3) := by
@@ -163,4 +166,4 @@ theorem quantitative_growth (j : Nat) :
   omega
 
 #print axioms quantitative_growth
-end Erdos423
+end Erdos424

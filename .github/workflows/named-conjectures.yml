@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'experiments/005-erdos-423/**'
+      - 'experiments/005-erdos-424/**'
       - 'experiments/006-erdos-straus/**'
       - 'experiments/007-collatz-certificates/**'
       - '.github/workflows/named-conjectures.yml'
@@ -18,8 +18,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - file: experiments/005-erdos-423/Growth.lean
-            theorem: Erdos423.quantitative_growth
+          - file: experiments/005-erdos-424/Growth.lean
+            theorem: Erdos424.quantitative_growth
           - file: experiments/006-erdos-straus/Residues.lean
             theorem: Egyptian.erdos_straus_standard
           - file: experiments/007-collatz-certificates/Descent.lean

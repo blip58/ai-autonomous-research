@@ -46,7 +46,8 @@ theorem mod3_two (t : Nat) : Solution (3*t+2) := by
   have hsum : n+u+1=4*u := by dsimp [n,u]; omega
   refine ⟨u,n,n*u,n*u,n,u,1,hu,hn,Nat.mul_pos hn hu,Nat.mul_pos hn hu,?_,rfl,by simp,?_⟩
   · exact Nat.mul_comm _ _
-  · rw [hsum]
+  · change 4*(n*u)=n*(n+u+1)
+    rw [hsum]
     ac_rfl
 
 /-- n=4t+3: denominators t+1, 2n(t+1), 2n(t+1). -/
@@ -59,7 +60,8 @@ theorem mod4_three (t : Nat) : Solution (4*t+3) := by
   have hsum : 2*n+1+1=4*(2*u) := by dsimp [n,u]; omega
   refine ⟨u,2*n*u,2*n*u,2*n*u,2*n,1,1,hu,hD,hD,hD,?_,by simp,by simp,?_⟩
   · ac_rfl
-  · rw [hsum]
+  · change 4*(2*n*u)=n*(2*n+1+1)
+    rw [hsum]
     ac_rfl
 
 /-- n=8t+5: denominators 2(t+1), n(t+1), 2n(t+1). -/
@@ -73,7 +75,8 @@ theorem mod8_five (t : Nat) : Solution (8*t+5) := by
   refine ⟨2*u,n*u,2*n*u,2*n*u,n,2,1,Nat.mul_pos (by decide) hu,Nat.mul_pos hn hu,hD,hD,?_,?_,by simp,?_⟩
   · ac_rfl
   · ac_rfl
-  · rw [hsum]
+  · change 4*(2*n*u)=n*(n+2+1)
+    rw [hsum]
     ac_rfl
 
 /-- Classical infinite residue-class coverage; not the full conjecture. -/
@@ -114,11 +117,11 @@ theorem standard_equation {n : Nat} (h : Solution n) :
     D*(4*x*y*z) = (4*D)*(x*y*z) := by ac_rfl
     _ = (n*(a+b+c))*(x*y*z) := by rw [he]
     _ = n*((x*a)*(y*z)+(y*b)*(x*z)+(z*c)*(x*y)) := by
-      rw [Nat.add_mul,Nat.add_mul,Nat.mul_add,Nat.mul_add]
-      congr 1 <;> ac_rfl
+      simp only [Nat.mul_add,Nat.add_mul]
+      ac_rfl
     _ = D*(n*(y*z+x*z+x*y)) := by
       rw [ha,hb,hc]
-      rw [← Nat.mul_add,← Nat.mul_add]
+      simp only [Nat.mul_add,Nat.add_mul]
       ac_rfl
 
 theorem erdos_straus_standard (n : Nat) (hn : 2≤n) (h : n%24≠1) :

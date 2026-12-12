@@ -19,7 +19,7 @@ theorem step_shift (n q : Nat) :
   have hm : (n+2*q)%2=n%2 := by omega
   unfold T
   rw [hm]
-  split <;> simp <;> omega
+  split <;> omega
 
 /-- Exact affine lifting along an entire residue class, not a
     finite verification of individual starting values. -/
