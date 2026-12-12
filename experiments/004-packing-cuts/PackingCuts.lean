@@ -363,3 +363,274 @@ theorem universal_bound (M : ConnectedMetric V) (k h : Nat)
 #print axioms cover_exists
 #print axioms universal_bound
 end PackingCuts
+
+namespace PackingCuts.Sharpness
+
+abbrev Vertex (N m : Nat) := Fin N × Fin m
+
+def adiff (a b : Nat) := a-b+(b-a)
+
+def lineDist {N m : Nat} (x y : Vertex N m) : Nat :=
+  if x=y then 0 else max 1 (adiff x.1.val y.1.val)
+
+theorem line_symm {N m : Nat} (x y : Vertex N m) : lineDist x y = lineDist y x := by
+  by_cases h : x=y
+  · subst y
+    rfl
+  · have h' : y≠x := Ne.symm h
+    simp only [lineDist,h,h',if_false,adiff,Nat.add_comm]
+
+theorem line_tri {N m : Nat} (x y z : Vertex N m) :
+    lineDist x z ≤ lineDist x y + lineDist y z := by
+  by_cases hx : x=y
+  · subst y
+    simp [lineDist]
+  · by_cases hy : y=z
+    · subst z
+      simp [lineDist]
+    · by_cases hz : x=z
+      · subst z
+        simp [lineDist]
+      · simp only [lineDist,hx,hy,hz,if_false,adiff]
+        omega
+
+theorem walk_append {V : Type} {d : V → V → Nat} {x y z : V}
+    (h : Walk d x y) (g : Walk d y z) : Walk d x z := by
+  induction h with
+  | nil => exact g
+  | step h tail ih => exact Walk.step h (ih g)
+
+theorem walk_reverse {V : Type} {d : V → V → Nat}
+    (hs : ∀ a b, d a b = d b a) {x y : V} (w : Walk d x y) :
+    Walk d y x := by
+  induction w with
+  | nil x => exact Walk.nil x
+  | step h tail ih =>
+    rename_i a b c
+    apply walk_append ih
+    exact Walk.step (by rw [hs b a]; exact h) (Walk.nil a)
+
+theorem ascend (N m i j : Nat) (hi : i<N) (hj : j<N)
+    (t : Fin m) (hij : i≤j) :
+    Walk (@lineDist N m) (⟨⟨i,hi⟩,t⟩) (⟨⟨j,hj⟩,t⟩) := by
+  induction j using Nat.strongRecOn with
+  | ind j ih =>
+    by_cases h : i=j
+    · subst j
+      exact Walk.nil _
+    · have hp : j-1<N := by omega
+      have w := ih (j-1) (by omega) hp (by omega)
+      apply walk_append w
+      apply Walk.step (y := (⟨j,hj⟩,t))
+      · unfold lineDist
+        split
+        · omega
+        · simp only [adiff]
+          omega
+      · exact Walk.nil _
+
+theorem line_connected {N m : Nat} (x y : Vertex N m) : Walk lineDist x y := by
+  rcases x with ⟨⟨i,hi⟩,s⟩
+  rcases y with ⟨⟨j,hj⟩,t⟩
+  have w : Walk (@lineDist N m) (⟨⟨i,hi⟩,s⟩) (⟨⟨j,hj⟩,s⟩) := by
+    by_cases h : i≤j
+    · exact ascend N m i j hi hj s h
+    · exact walk_reverse line_symm (ascend N m j i hj hi s (by omega))
+  apply walk_append w
+  apply Walk.step (y := (⟨j,hj⟩,t))
+  · unfold lineDist
+    split <;> simp [adiff]
+  · exact Walk.nil _
+
+def lineMetric (N m : Nat) : ConnectedMetric (Vertex N m) where
+  d := lineDist
+  diag := fun x => by simp [lineDist]
+  symm := line_symm
+  tri := line_tri
+  connected := line_connected
+
+theorem same_block {k h m : Nat} (hk : 1≤k)
+    (x y : Vertex ((k+1)*h) m)
+    (he : x.1.val/(k+1) = y.1.val/(k+1)) : lineDist x y ≤ k := by
+  have hx := Nat.mod_add_div x.1.val (k+1)
+  have hy := Nat.mod_add_div y.1.val (k+1)
+  have hx' := Nat.mod_lt x.1.val (show 0<k+1 by omega)
+  have hy' := Nat.mod_lt y.1.val (show 0<k+1 by omega)
+  rw [he] at hx
+  unfold lineDist
+  split
+  · omega
+  · simp only [adiff]
+    omega
+
+theorem line_packing_bound (k h m : Nat) (hk : 1≤k)
+    (xs : List (Vertex ((k+1)*h) m))
+    (hp : Packing (lineMetric ((k+1)*h) m) k xs) :
+    xs.length ≤ h := by
+  let f := fun x : Vertex ((k+1)*h) m => x.1.val/(k+1)
+  have hp' : xs.Pairwise (fun x y => k < lineDist x y) := hp
+  have hn : (xs.map f).Nodup := by
+    apply List.pairwise_map.mpr
+    apply hp'.imp
+    intro x y hxy he
+    have hh := same_block hk x y he
+    omega
+  have hsub : xs.map f ⊆ List.range h := by
+    intro a ha
+    obtain ⟨x,hx,he⟩ := List.mem_map.mp ha
+    subst a
+    apply List.mem_range.mpr
+    have hh := x.1.isLt
+    exact (Nat.div_lt_iff_lt_mul (show 0<k+1 by omega)).mpr
+      (by simpa [Nat.mul_comm] using hh)
+  have hh := hn.length_le_of_subset hsub
+  simpa using hh
+
+theorem energy_pairwise_eq {V : Type} (d e : V → V → Nat) (xs : List V)
+    (h : xs.Pairwise (fun x y => d x y = e x y)) :
+    energy d xs = energy e xs := by
+  induction xs with
+  | nil => rfl
+  | cons x tail ih =>
+    obtain ⟨hh,ht⟩ := List.pairwise_cons.mp h
+    have hrow : row d x tail = row e x tail := by
+      clear ih ht h
+      induction tail with
+      | nil => rfl
+      | cons y ys ih =>
+        have h1 := hh y (by simp)
+        have h2 := ih (fun z hz => hh z (by simp [hz]))
+        simp [row,h1,h2]
+    simp [energy,hrow,ih ht]
+
+theorem tally_const (p : V → Bool) (xs : List V) (b : Bool)
+    (h : ∀ x ∈ xs, p x = b) :
+    tally p xs = if b then xs.length else 0 := by
+  induction xs with
+  | nil => simp [tally]
+  | cons x ys ih =>
+    have hx := h x (by simp)
+    have hy := ih (fun y hy => h y (by simp [hy]))
+    cases b <;> simp [tally,hx,hy] <;> omega
+
+theorem tally_append (p : V → Bool) (xs ys : List V) :
+    tally p (xs++ys) = tally p xs + tally p ys := by
+  induction xs with
+  | nil => rfl
+  | cons x tail ih =>
+    simp only [List.cons_append,tally,ih]
+    omega
+
+theorem finRange_nodup (n : Nat) : (List.finRange n).Nodup := by
+  apply List.pairwise_iff_getElem.mpr
+  intro i j hi hj hij he
+  have hh := congrArg Fin.val he
+  simp at hh
+  omega
+
+/-- Explicit finite connected metric (a clique blow-up of a path)
+    with an r-element distinct terminal set attaining the lower bound. -/
+theorem lower_witness (k h r : Nat) (hk : 1≤k) (hh : 1≤h) :
+    ∃ (xs : List (Vertex ((k+1)*h) (r+1))),
+      xs.Nodup ∧ xs.length=r ∧
+      energy (lineMetric ((k+1)*h) (r+1)).d xs =
+        pairs r + ((k+1)*h-2)*cap r := by
+  classical
+  let N := (k+1)*h
+  have hN : 2≤N := by
+    have ht := Nat.mul_le_mul (show 2≤k+1 by omega) hh
+    simpa [N] using ht
+  let a := r/2
+  let b := (r+1)/2
+  have hab : a+b=r := by dsimp [a,b]; omega
+  let lo : Fin N := ⟨0,by omega⟩
+  let hi : Fin N := ⟨N-1,by omega⟩
+  have hlohi : lo ≠ hi := by
+    intro he
+    have ht := congrArg Fin.val he
+    dsimp [lo,hi] at ht
+    omega
+  let leftMap : Fin a → Vertex N (r+1) :=
+    fun i => (lo,⟨i.val,by have := i.isLt; omega⟩)
+  let rightMap : Fin b → Vertex N (r+1) :=
+    fun i => (hi,⟨i.val,by have := i.isLt; omega⟩)
+  let A := (List.finRange a).map leftMap
+  let B := (List.finRange b).map rightMap
+  let xs := A++B
+  have hA : ∀ x ∈ A, x.1=lo := by
+    intro x hx
+    obtain ⟨i,_,rfl⟩ := List.mem_map.mp hx
+    rfl
+  have hB : ∀ x ∈ B, x.1=hi := by
+    intro x hx
+    obtain ⟨i,_,rfl⟩ := List.mem_map.mp hx
+    rfl
+  have hnA : A.Nodup := by
+    apply List.pairwise_map.mpr
+    apply (finRange_nodup a).imp
+    intro x y hn he
+    apply hn
+    apply Fin.ext
+    exact congrArg (fun v : Vertex N (r+1) => v.2.val) he
+  have hnB : B.Nodup := by
+    apply List.pairwise_map.mpr
+    apply (finRange_nodup b).imp
+    intro x y hn he
+    apply hn
+    apply Fin.ext
+    exact congrArg (fun v : Vertex N (r+1) => v.2.val) he
+  have hn : xs.Nodup := by
+    apply List.pairwise_append.mpr
+    exact ⟨hnA,hnB,fun x hx y hy he => hlohi ((hA x hx).symm.trans
+      ((congrArg Prod.fst he).trans (hB y hy)))⟩
+  have hlen : xs.length=r := by simpa [xs,A,B] using hab
+  let p : Vertex N (r+1) → Bool := fun x => decide (x.1=lo)
+  have hpa : ∀ x ∈ A, p x=true := by
+    intro x hx
+    simp [p,hA x hx]
+  have hpb : ∀ x ∈ B, p x=false := by
+    intro x hx
+    simp [p,hB x hx,Ne.symm hlohi]
+  have htA : tally p A=a := by
+    have ht := tally_const p A true hpa
+    simpa [A] using ht
+  have htB : tally p B=0 := by
+    have ht := tally_const p B false hpb
+    simpa using ht
+  have ht : tally p xs=a := by
+    simp [xs,tally_append,htA,htB]
+  have htn := tally_total p xs
+  have hneg : tally (fun x => !p x) xs=b := by omega
+  have hsep : energy (sep p) xs=cap r := by
+    rw [energy_sep,ht,hneg]
+    rfl
+  have hloc : ∀ x ∈ xs, x.1=lo ∨ x.1=hi := by
+    intro x hx
+    cases List.mem_append.mp hx with
+    | inl h => exact Or.inl (hA x h)
+    | inr h => exact Or.inr (hB x h)
+  have he : xs.Pairwise (fun x y => lineDist x y = 1+(N-2)*sep p x y) := by
+    apply hn.imp_of_mem
+    intro x y hx hy hne
+    cases hloc x hx with
+    | inl hxl =>
+      cases hloc y hy with
+      | inl hyl => simp [lineDist,hne,sep,p,hxl,hyl,adiff]
+      | inr hyh =>
+        simp [lineDist,hne,sep,p,hxl,hyh,Ne.symm hlohi,adiff,lo,hi]
+        omega
+    | inr hxh =>
+      cases hloc y hy with
+      | inl hyl =>
+        simp [lineDist,hne,sep,p,hxh,hyl,Ne.symm hlohi,adiff,lo,hi]
+        omega
+      | inr hyh => simp [lineDist,hne,sep,p,hxh,hyh,adiff,Ne.symm hlohi]
+  refine ⟨xs,hn,hlen,?_⟩
+  change energy lineDist xs=_
+  rw [energy_pairwise_eq _ _ xs he,energy_add,energy_const,energy_scale,hlen,hsep]
+  simp [N]
+
+#print axioms line_packing_bound
+#print axioms lower_witness
+
+end PackingCuts.Sharpness
