@@ -92,7 +92,7 @@ theorem universal_bound (hs : ∀ x y, d x y = d y x)
       | nil =>
         simp at hn
         subst n
-        rfl
+        simp [energy, budget]
       | cons x tail =>
         have hlen : tail.length+1 = n := by simpa using hn
         by_cases h : ∃ y ∈ tail, d x y = 3
