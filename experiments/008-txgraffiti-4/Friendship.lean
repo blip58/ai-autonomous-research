@@ -148,8 +148,8 @@ def adj {m : Nat} (v w : Vertex m) : Prop :=
 theorem adjacent_hub_leaf {m : Nat} (i : Fin m) (b : Bool) :
     adj (.hub : Vertex m) (.leaf i b) := by
   cases b
-  · exact ⟨by decide,⟨⟨i,.spokeL⟩,by simp [ends],by simp [ends]⟩⟩
-  · exact ⟨by decide,⟨⟨i,.spokeR⟩,by simp [ends],by simp [ends]⟩⟩
+  · exact ⟨by simp,⟨⟨i,.spokeL⟩,by simp [ends],by simp [ends]⟩⟩
+  · exact ⟨by simp,⟨⟨i,.spokeR⟩,by simp [ends],by simp [ends]⟩⟩
 
 -- Degree counts on the edge list: hub has 2m incident edges; each leaf has two.
 def deg {m : Nat} (v : Vertex m) : Nat :=
@@ -161,8 +161,8 @@ theorem hub_count {m : Nat} (xs : List (Fin m)) :
   induction xs with
   | nil => rfl
   | cons i tail ih =>
-    simp [List.flatMap_cons,List.filter_append,ends,ih]
-    omega
+    rw [List.flatMap_cons,List.filter_append,List.length_append,ih]
+    simp [ends] <;> omega
 
 theorem degree_hub (m : Nat) : deg (.hub : Vertex m)=2*m := by
   unfold deg allEdges
@@ -184,8 +184,12 @@ theorem leaf_count {m : Nat} (i : Fin m) (b : Bool) (xs : List (Fin m))
       have hnot : i∉tail := by
         intro h
         exact hj i h rfl
-      cases b <;> simp [List.flatMap_cons,List.filter_append,ends,hh,hnot]
-    · cases b <;> simp [List.flatMap_cons,List.filter_append,ends,hh,he,Ne.symm he]
+      rw [List.flatMap_cons,List.filter_append,List.length_append]
+      rw [hh]
+      cases b <;> simp [ends,hnot]
+    · rw [List.flatMap_cons,List.filter_append,List.length_append]
+      rw [hh]
+      cases b <;> simp [ends,he,Ne.symm he]
 
 theorem degree_leaf {m : Nat} (i : Fin m) (b : Bool) : deg (.leaf i b)=2 := by
   unfold deg allEdges
