@@ -3,6 +3,9 @@ from fractions import Fraction as Q
 from collections import Counter
 import sympy as s
 
+if not __debug__:
+    raise RuntimeError("Exact checks require Python assertions. Disable optimization.")
+
 # Exact integer arithmetic for empirical CDFs on {0,1/k,...,1}.
 def check(n, k):
     count = equal = 0
@@ -23,6 +26,14 @@ def check(n, k):
         assert jensen >= 0 and pair >= 0 and gap == jensen+pair
         equality = xs[0]==xs[-1] or all(x in (0,k) for x in xs)
         assert (gap==0)==equality
+        # Direct sample calculation, independent of the CDF. Duplicates give
+        # rational weights. Both sides below have denominator (n*k)^2.
+        for center in range(k + 1):
+            h = sum(abs(x - center) for x in xs)
+            slack = h * (n*k - h) - v_num
+            assert slack >= 0, (n, k, xs, center)
+            if center == xs[n//2]:
+                assert 2*h + w_num == n*k and 4*slack == gap
         count += 1
         equal += gap==0
     return count,equal
@@ -34,6 +45,7 @@ if __name__ == '__main__':
         print(f'n={n}, grid=10: {c} distributions, {e} equality cases')
         total+=c;eq+=e
     print(f'Total: {total}; equality: {eq}; counterexamples: 0')
+    print(f'All centers: {11*total} cases; median/CDF cross-checks: {total}')
     a,m,b,L,U=s.symbols('a m b L U',real=True)
     var=(L+U)/2+(b-a)**2/4
     w=(1+a-b)/2

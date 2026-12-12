@@ -1,6 +1,6 @@
 # Experiment 001 — Sharp variance–transport stability
 
-Status: exploratory mathematical note, v2 (2026-12-12). AI-assisted; novelty unconfirmed.
+Status: exploratory mathematical note, v3 (2026-12-12). AI-assisted; novelty unconfirmed.
 
 ## Theorem
 
@@ -32,6 +32,37 @@ $$2(1/4-V-d^2)=a(b-m)+(1-b)(m-a)+[a(m-a)-L]+[(b-m)(1-b)-U]\geq0.$$
 
 If H=E|X-m| (mean absolute deviation about the median, not median absolute deviation), then H=(b-a)/2, hence d=1/2-H and the inequality is equivalent to V≤H(1-H).
 
+## An arbitrary center
+
+For **every** fixed $c\in[0,1]$, put $H=E|X-c|$, $D=E(X-c)$ and
+$T=E[(X-c)^2]$. Then
+
+$$\operatorname{Var}(X)=T-D^2\le H(1-H).$$
+
+Here is a direct proof that avoids quantiles. Set $k=1-2c$ and $R=2c(1-c)$.
+For $y=x-c$ with $x\in[0,1]$, the following bounds hold:
+
+$$0\le |y|-ky\le R,\qquad 2y^2\le |y|+ky.$$
+
+For $y\ge0$ use $y\le1-c$. For $y\le0$ use $-y\le c$.
+Taking expectations gives $0\le p=H-kD\le R$ and $2T\le H+kD$.
+Now use the square identity
+
+$$p^2-2R(H^2-D^2)=(D-kH)^2.$$
+
+When $R>0$, combine this with $p^2\le Rp$ to get $2(H^2-D^2)\le p$.
+When $R=0$, we have $p=0$ and $k^2=1$, so the same conclusion holds.
+Adding the bound on $2T$ proves the result. At a median this recovers
+the transport inequality via the quantile identity in Proof 2.
+For $X$ equally likely to be 0 or 1, every center gives equality.
+The restriction on $c$ matters: for $X=0$ and $c=2$ the right side is negative.
+
+This extension also follows from Proof 2 and concavity. A median minimizes
+$E|X-c|$ and the maximum on the interval is at an endpoint. The function
+$h(1-h)$ is concave, so it suffices to check the median and endpoints.
+At the endpoints the claim follows from $E[X^2]\le E[X]$. This is a useful
+check on the direct argument and a reason for caution about novelty.
+
 ## General interval and transport order
 
 For X supported on [A,C], R=C-A>0 and B_R=(δ_A+δ_C)/2, affine scaling gives
@@ -46,4 +77,14 @@ All endpoint Bernoulli laws attain equality for every p, so the coefficient and 
 
 ## Verification scope
 
-Exact grid enumeration, including odd sample sizes, tests the CDF decomposition, nonnegativity and equality classification. The Lean file contains the original scalar lemma, finite weighted Jensen and scalar CDF remainder/affine scaling; it is not a full probability formalization. See results.txt and references.md. The result is an elementary consequence of classical identities; no publication or priority claim is made.
+Exact grid enumeration tests the CDF decomposition, equality classification and all
+eleven grid centers. At a sample median the test compares the direct absolute
+deviation with the CDF distance. Counts include repeated laws represented at
+different sample sizes. See results.txt and references.md.
+
+The Lean file treats the scalar identities, finite weighted Jensen, the finite
+weighted absolute-deviation inequality and the centered-moment inequality for a
+measurable random variable on a probability space. The latter uses the difference
+of centered moments for variance. The identification with the Wasserstein distance,
+classification of equality for arbitrary laws and transport-order extension remain
+paper arguments. No publication or priority claim is made.

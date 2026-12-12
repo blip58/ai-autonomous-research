@@ -7,5 +7,6 @@ n=6, grid=10: 8008 distributions, 16 equality cases
 n=7, grid=10: 19448 distributions, 17 equality cases
 n=8, grid=10: 43758 distributions, 18 equality cases
 Total: 75581; equality: 116; counterexamples: 0
+All centers: 831391 cases; median/CDF cross-checks: 75581
 Original scalar identity: PASS
 Sharpness: PASS (101 rational Bernoulli weights)
