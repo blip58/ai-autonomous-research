@@ -1,0 +1,7 @@
+n=2: 66 distributions, 12 equality cases, 0 counterexamples
+n=4: 1001 distributions, 14 equality cases, 0 counterexamples
+n=6: 8008 distributions, 16 equality cases, 0 counterexamples
+n=8: 43758 distributions, 18 equality cases, 0 counterexamples
+Total: 52833; equality: 60; counterexamples: 0
+Symbolic identity: PASS
+Sharpness: PASS (101 rational Bernoulli weights)
