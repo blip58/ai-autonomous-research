@@ -1,0 +1,52 @@
+name: Named conjecture partial results
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'experiments/005-erdos-423/**'
+      - 'experiments/006-erdos-straus/**'
+      - 'experiments/007-collatz-certificates/**'
+      - '.github/workflows/named-conjectures.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - file: experiments/005-erdos-423/Growth.lean
+            theorem: Erdos423.quantitative_growth
+          - file: experiments/006-erdos-straus/Residues.lean
+            theorem: Egyptian.erdos_straus_standard
+          - file: experiments/007-collatz-certificates/Descent.lean
+            theorem: CollatzCertificates.good_residue_descends
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.28.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile and audit
+        env:
+          FILE: ${{ matrix.file }}
+          THEOREM: ${{ matrix.theorem }}
+        run: |
+          set -o pipefail
+          cd /tmp
+          lean "$GITHUB_WORKSPACE/$FILE" | tee /tmp/audit.txt
+          if grep -E 'sorryAx|admit' /tmp/audit.txt; then exit 1; fi
+          python - <<'PY'
+          import os,re
+          from pathlib import Path
+          s=Path('/tmp/audit.txt').read_text()
+          name=os.environ['THEOREM']
+          m=re.search(r"'"+re.escape(name)+r"' depends on axioms: \[([^\]]*)\]",s)
+          if m is None:
+              assert "'"+name+"' does not depend on any axioms" in s,s
+          else:
+              assert set(x.strip() for x in m.group(1).split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'}
+          PY
