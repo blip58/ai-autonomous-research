@@ -28,7 +28,7 @@ jobs:
           import re
           from pathlib import Path
           s=Path('/tmp/packing-cuts.txt').read_text()
-          for name in ('PackingCuts.product_cap','PackingCuts.cut_capacity','PackingCuts.cover_exists','PackingCuts.universal_bound','PackingCuts.Sharpness.line_packing_bound','PackingCuts.Sharpness.lower_witness','PackingCuts.Sharpness.line_packing_attains','PackingCuts.Sharpness.finite_sharp_family'):
+          for name in ('PackingCuts.product_cap','PackingCuts.cut_capacity','PackingCuts.cover_exists','PackingCuts.universal_bound','PackingCuts.Sharpness.line_packing_bound','PackingCuts.Sharpness.lower_witness','PackingCuts.Sharpness.line_packing_attains','PackingCuts.Sharpness.finite_sharp_family','PackingCuts.Sharpness.no_smaller_rational_slope'):
               m=re.search(r"'"+re.escape(name)+r"' depends on axioms: \[([^\]]*)\]",s)
               if m is None:
                   assert "'"+name+"' does not depend on any axioms" in s, s
