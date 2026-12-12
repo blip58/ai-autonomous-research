@@ -1,0 +1,38 @@
+name: Dense triameter formal proof
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'experiments/002-dense-triameter/**'
+      - '.github/workflows/dense-triameter.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean-kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.28.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify all proofs and inspect axioms
+        run: |
+          set -o pipefail
+          cd /tmp
+          lean -DwarningAsError=true "$GITHUB_WORKSPACE/experiments/002-dense-triameter/DenseTriameter.lean" | tee /tmp/dense-axioms.txt
+          if grep -E 'sorryAx|admit' /tmp/dense-axioms.txt; then exit 1; fi
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path('/tmp/dense-axioms.txt').read_text()
+          allowed={'propext','Classical.choice','Quot.sound'}
+          for name in ('shortest_distance','perimeter_upper','extremal_attains'):
+              m=re.search(r"'" + r'DenseTriameter\.'+name+r"' depends on axioms: \[([^\]]*)\]",s)
+              if m is None:
+                  assert ("'DenseTriameter."+name+"' does not depend on any axioms") in s, s
+              else:
+                  assert set(x.strip() for x in m.group(1).split(',') if x.strip())<=allowed, m.group(0)
+          PY
