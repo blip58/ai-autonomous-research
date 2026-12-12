@@ -28,10 +28,10 @@ jobs:
           import re
           from pathlib import Path
           s=Path('/tmp/packing-cuts.txt').read_text()
-          for name in ('product_cap','cut_capacity','cover_exists','universal_bound'):
-              m=re.search(r"'PackingCuts\."+name+r"' depends on axioms: \[([^\]]*)\]",s)
+          for name in ('PackingCuts.product_cap','PackingCuts.cut_capacity','PackingCuts.cover_exists','PackingCuts.universal_bound','PackingCuts.Sharpness.line_packing_bound','PackingCuts.Sharpness.lower_witness'):
+              m=re.search(r"'"+re.escape(name)+r"' depends on axioms: \[([^\]]*)\]",s)
               if m is None:
-                  assert "'PackingCuts."+name+"' does not depend on any axioms" in s, s
+                  assert "'"+name+"' does not depend on any axioms" in s, s
               else:
                   assert set(x.strip() for x in m.group(1).split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'}
           PY
