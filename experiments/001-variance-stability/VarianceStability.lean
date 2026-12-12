@@ -1,8 +1,7 @@
 import Mathlib
 
 /- Algebraic core only; the reduction using conditional distributions and the
-   quantile formula is proved in natural language, not formalized here.
-   This file has not been compiled in the chat environment. -/
+   quantile formula is proved in natural language, not formalized here. -/
 theorem variance_stability_core (a m b L U : ℝ)
     (ha : 0 ≤ a) (ham : a ≤ m) (hmb : m ≤ b) (hb : b ≤ 1)
     (hL : L ≤ a * (m - a)) (hU : U ≤ (b - m) * (1 - b)) :
@@ -79,3 +78,73 @@ theorem rescale_variance_bound (V d R : ℝ)
 #print axioms cdf_deficit_identity
 #print axioms cdf_deficit_eq_iff
 #print axioms rescale_variance_bound
+
+/- H = E|X-c|, D = E(X-c), T = E[(X-c)^2]. The two upper
+   bounds come from pointwise chord inequalities on [0,1]. -/
+theorem centered_moment_bound (c H D T : ℝ) (hc : 0 ≤ c) (hc' : c ≤ 1)
+    (hlow : (1 - 2*c)*D ≤ H) (hchord : H - (1 - 2*c)*D ≤ 2*c*(1-c))
+    (hsecond : 2*T ≤ H + (1 - 2*c)*D) :
+    T - D^2 ≤ H*(1-H) := by
+  let p := H - (1 - 2*c)*D
+  have h : 2*(H^2 - D^2) ≤ p := by
+    by_cases hp : 0 < p
+    · have hR : 0 < 2*c*(1-c) := lt_of_lt_of_le hp hchord
+      apply le_of_mul_le_mul_left _ hR
+      calc
+        _ ≤ p^2 := by
+          unfold p
+          nlinarith only [sq_nonneg (D - (1 - 2*c)*H)]
+        _ ≤ _ := by rw [sq]; exact mul_le_mul_of_nonneg_right hchord hp.le
+    · have hz : p = 0 := le_antisymm (le_of_not_gt hp) (sub_nonneg.mpr hlow)
+      have hk : ((1 - 2*c)*D)^2 ≤ D^2 := by
+        nlinarith only [mul_nonneg (mul_nonneg hc (sub_nonneg.mpr hc')) (sq_nonneg D)]
+      rw [hz, sub_eq_zero.mp hz]
+      linarith only [hk]
+  unfold p at h
+  linarith only [h, hsecond]
+
+theorem finite_variance_absolute_deviation {ι : Type*} (s : Finset ι)
+    (w x : ι → ℝ) (c : ℝ) (hc : 0 ≤ c) (hc' : c ≤ 1)
+    (hw : ∀ i ∈ s, 0 ≤ w i) (hs : (∑ i ∈ s, w i) = 1)
+    (hx : ∀ i ∈ s, x i ∈ Set.Icc (0 : ℝ) 1) :
+    (∑ i ∈ s, w i * (x i - c)^2) - (∑ i ∈ s, w i * (x i - c))^2 ≤
+      (∑ i ∈ s, w i * |x i - c|) * (1 - ∑ i ∈ s, w i * |x i - c|) := by
+  apply centered_moment_bound c _ _ _ hc hc'
+  · rw [Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro i hi
+    rw [mul_left_comm]
+    apply mul_le_mul_of_nonneg_left _ (hw i hi)
+    rcases le_total c (x i) with h | h
+    · rw [abs_of_nonneg (sub_nonneg.mpr h)]
+      nlinarith
+    · rw [abs_of_nonpos (sub_nonpos.mpr h)]
+      nlinarith
+  · calc
+      _ ≤ ∑ i ∈ s, w i * (2*c*(1-c)) := by
+        rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+        apply Finset.sum_le_sum
+        intro i hi
+        rw [mul_left_comm (1 - 2*c), ← mul_sub]
+        apply mul_le_mul_of_nonneg_left _ (hw i hi)
+        obtain ⟨h0, h1⟩ := hx i hi
+        rcases le_total c (x i) with h | h
+        · rw [abs_of_nonneg (sub_nonneg.mpr h)]
+          nlinarith
+        · rw [abs_of_nonpos (sub_nonpos.mpr h)]
+          nlinarith
+      _ = _ := by rw [← Finset.sum_mul, hs, one_mul]
+  · rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    apply Finset.sum_le_sum
+    intro i hi
+    rw [mul_left_comm (2 : ℝ), mul_left_comm (1 - 2*c), ← mul_add]
+    apply mul_le_mul_of_nonneg_left _ (hw i hi)
+    obtain ⟨h0, h1⟩ := hx i hi
+    rcases le_total c (x i) with h | h
+    · rw [abs_of_nonneg (sub_nonneg.mpr h)]
+      nlinarith
+    · rw [abs_of_nonpos (sub_nonpos.mpr h)]
+      nlinarith
+
+#print axioms centered_moment_bound
+#print axioms finite_variance_absolute_deviation
