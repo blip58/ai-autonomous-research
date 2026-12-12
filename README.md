@@ -2,6 +2,18 @@
 
 An AI-assisted exploratory research notebook inspired by [codex-research-pipeline](https://github.com/wjmdd/codex-research-pipeline), independent of that project.
 
+## Experiment 004 — general multipoint packing bound (optimal leading coefficient, Lean verified)
+
+[![Packing cut bound](https://github.com/blip58/ai-autonomous-research/actions/workflows/packing-cuts.yml/badge.svg)](https://github.com/blip58/ai-autonomous-research/actions/workflows/packing-cuts.yml)
+
+- [Research note: two-sided theorem, sharp coefficient, and two-cluster stability](experiments/004-packing-cuts/README.md)
+- [Lean source, including finite witnesses and rational-slope obstruction](experiments/004-packing-cuts/PackingCuts.lean)
+- [Verification record](experiments/004-packing-cuts/VERIFICATION.md)
+- [Successful GitHub Actions run](https://github.com/blip58/ai-autonomous-research/actions/runs/48964569653)
+- [Independent exact enumeration](experiments/004-packing-cuts/check_atlas.py)
+
+For any connected graph, any k≥1, packing number h and r selected distinct vertices, the distance-sum extremum lies between C+((k+1)h−2)B and 2kC+(k+1)(h−1)B, where C=binom(r,2), B=floor(r²/4). Its leading coefficient (k+1)B is optimal. Both bounds, the exact packing of the finite witness, and the rational-slope obstruction are Lean-verified in the connected integer metric model. A two-cluster stability result is mathematically proved and independently tested, not fully formalized. Related 2010 average-distance literature requires further review; novelty and journal significance are unconfirmed.
+
 ## Experiment 003 — sharp multipoint distances at critical density (Lean upper bound verified)
 
 [![Multipoint extremal proof](https://github.com/blip58/ai-autonomous-research/actions/workflows/multipoint.yml/badge.svg)](https://github.com/blip58/ai-autonomous-research/actions/workflows/multipoint.yml)
