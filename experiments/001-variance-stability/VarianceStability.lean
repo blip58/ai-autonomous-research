@@ -148,3 +148,59 @@ theorem finite_variance_absolute_deviation {ι : Type*} (s : Finset ι)
 
 #print axioms centered_moment_bound
 #print axioms finite_variance_absolute_deviation
+
+open MeasureTheory
+
+/-- Arbitrary probability laws, using centered raw moments for the variance.
+The center need not be a median. -/
+theorem variance_absolute_deviation {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (X : Ω → ℝ)
+    (hX : Measurable X) (hx : ∀ᵐ ω ∂μ, X ω ∈ Set.Icc (0 : ℝ) 1)
+    (c : ℝ) (hc : 0 ≤ c) (hc' : c ≤ 1) :
+    (∫ ω, (X ω - c)^2 ∂μ) - (∫ ω, X ω - c ∂μ)^2 ≤
+      (∫ ω, |X ω - c| ∂μ) * (1 - ∫ ω, |X ω - c| ∂μ) := by
+  have hi : Integrable (fun ω => X ω - c) μ := by
+    apply (integrable_const (1 : ℝ)).mono' (hX.sub measurable_const).aestronglyMeasurable
+    filter_upwards [hx] with ω h
+    obtain ⟨h0, h1⟩ := h
+    rw [Real.norm_eq_abs, abs_le]
+    constructor <;> linarith
+  have hi2 : Integrable (fun ω => (X ω - c)^2) μ := by
+    apply (integrable_const (1 : ℝ)).mono' ((hX.sub measurable_const).pow_const 2).aestronglyMeasurable
+    filter_upwards [hx] with ω h
+    obtain ⟨h0, h1⟩ := h
+    rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+    nlinarith [show -1 ≤ X ω - c by linarith, show X ω - c ≤ 1 by linarith]
+  have hk := hi.const_mul (1 - 2*c)
+  apply centered_moment_bound c _ _ _ hc hc'
+  · rw [← integral_const_mul]
+    apply integral_mono_ae hk hi.abs
+    filter_upwards with ω
+    rcases le_total c (X ω) with h | h
+    · rw [abs_of_nonneg (sub_nonneg.mpr h)]
+      nlinarith
+    · rw [abs_of_nonpos (sub_nonpos.mpr h)]
+      nlinarith
+  · rw [← integral_const_mul, ← integral_sub hi.abs hk]
+    calc
+      _ ≤ ∫ _ : Ω, 2*c*(1-c) ∂μ := by
+        apply integral_mono_ae (hi.abs.sub hk) (integrable_const _)
+        filter_upwards [hx] with ω h
+        obtain ⟨h0, h1⟩ := h
+        rcases le_total c (X ω) with h | h
+        · rw [abs_of_nonneg (sub_nonneg.mpr h)]
+          nlinarith
+        · rw [abs_of_nonpos (sub_nonpos.mpr h)]
+          nlinarith
+      _ = _ := by simp
+  · rw [← integral_const_mul, ← integral_const_mul, ← integral_add hi.abs hk]
+    apply integral_mono_ae (hi2.const_mul 2) (hi.abs.add hk)
+    filter_upwards [hx] with ω h
+    obtain ⟨h0, h1⟩ := h
+    rcases le_total c (X ω) with h | h
+    · rw [abs_of_nonneg (sub_nonneg.mpr h)]
+      nlinarith
+    · rw [abs_of_nonpos (sub_nonpos.mpr h)]
+      nlinarith
+
+#print axioms variance_absolute_deviation
