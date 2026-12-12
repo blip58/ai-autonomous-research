@@ -740,9 +740,15 @@ theorem no_smaller_rational_slope (k r p q A : Nat) (hk : 1≤k)
       _ = _ := by ac_rfl
   have hm := Nat.mul_le_mul_right h (show p+1≤q*(k+1)*cap r by omega)
   rw [Nat.add_mul,Nat.one_mul] at hm
-  rw [he,Nat.mul_add,← Nat.mul_assoc]
-  dsimp [h] at *
-  omega
+  have hadd : A+q*2*cap r < h := by dsimp [h]; omega
+  have hbig : p*h+A < q*((k+1)*h-2)*cap r := by omega
+  calc
+    p*h+A < q*((k+1)*h-2)*cap r := hbig
+    _ = q*(((k+1)*h-2)*cap r) := Nat.mul_assoc _ _ _
+    _ ≤ q*energy (lineMetric ((k+1)*h) (r+1)).d xs := by
+      apply Nat.mul_le_mul_left
+      rw [he]
+      omega
 
 #print axioms no_smaller_rational_slope
 
