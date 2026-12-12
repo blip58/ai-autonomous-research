@@ -463,6 +463,43 @@ theorem same_block {k h m : Nat} (hk : 1≤k)
   · simp only [adiff]
     omega
 
+/-- Self-contained finite pigeonhole lemma; avoids newer library APIs. -/
+theorem nat_nodup_bound (xs : List Nat) (n : Nat)
+    (hn : xs.Nodup) (hb : ∀ x ∈ xs, x<n) : xs.length≤n := by
+  induction n generalizing xs with
+  | zero =>
+    cases xs with
+    | nil => simp
+    | cons a tail =>
+      have hh := hb a (by simp)
+      omega
+  | succ n ih =>
+    cases xs with
+    | nil => simp
+    | cons a tail =>
+      obtain ⟨ha,ht⟩ := List.pairwise_cons.mp hn
+      have han := hb a (by simp)
+      let f : Nat → Nat := fun x => if x<a then x else x-1
+      have hnodup : (tail.map f).Nodup := by
+        apply List.pairwise_map.mpr
+        apply ht.imp_of_mem
+        intro x y hx hy hxy he
+        have hax := ha x hx
+        have hay := ha y hy
+        dsimp [f] at he
+        by_cases h1 : x<a <;> by_cases h2 : y<a <;> simp [h1,h2] at he <;> omega
+      have hb' : ∀ x ∈ tail.map f, x<n := by
+        intro x hx
+        obtain ⟨z,hz,rfl⟩ := List.mem_map.mp hx
+        have hbz := hb z (by simp [hz])
+        have hneq := ha z hz
+        dsimp [f]
+        split <;> omega
+      have hh := ih (tail.map f) hnodup hb'
+      simp only [List.length_map] at hh
+      simp only [List.length_cons]
+      omega
+
 theorem line_packing_bound (k h m : Nat) (hk : 1≤k)
     (xs : List (Vertex ((k+1)*h) m))
     (hp : Packing (lineMetric ((k+1)*h) m) k xs) :
@@ -483,7 +520,7 @@ theorem line_packing_bound (k h m : Nat) (hk : 1≤k)
     have hh := x.1.isLt
     exact (Nat.div_lt_iff_lt_mul (show 0<k+1 by omega)).mpr
       (by simpa [Nat.mul_comm] using hh)
-  have hh := List.Nodup.length_le_of_subset hn hsub
+  have hh := nat_nodup_bound (xs.map f) h hn (fun a ha => List.mem_range.mp (hsub ha))
   simpa using hh
 
 theorem energy_pairwise_eq {V : Type} (d e : V → V → Nat) (xs : List V)
@@ -661,7 +698,6 @@ theorem line_packing_attains (k h m : Nat) (hk : 1≤k) (hm : 1≤m) :
     intro he
     rw [he] at hd
     simp [adiff] at hd
-    omega
   unfold lineDist
   simp only [hne',if_false]
   omega
