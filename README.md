@@ -2,6 +2,17 @@
 
 An AI-assisted exploratory research notebook inspired by [codex-research-pipeline](https://github.com/wjmdd/codex-research-pipeline), independent of that project.
 
+## Experiment 003 — sharp multipoint distances at critical density (Lean upper bound verified)
+
+[![Multipoint extremal proof](https://github.com/blip58/ai-autonomous-research/actions/workflows/multipoint.yml/badge.svg)](https://github.com/blip58/ai-autonomous-research/actions/workflows/multipoint.yml)
+
+- [Research note and sharp construction](experiments/003-critical-density/README.md)
+- [Lean graph and abstract list proofs](experiments/003-critical-density/Multipoint.lean)
+- [Verification record](experiments/003-critical-density/VERIFICATION.md)
+- [Successful kernel check](https://github.com/blip58/ai-autonomous-research/actions/runs/48962934318)
+
+For a connected graph on 2k vertices with minimum degree at least k−1, the sum of all pairwise distances among any r vertices is at most r(r−1)+floor(r/2). This is sharp for 1≤r≤2k−2 by a pair of k-cliques joined by a bridge. The universal bound and shortest-path semantics are Lean-verified; the attaining construction is proved mathematically and independently tested, but not fully formalized. The work addresses a restricted multipoint extension of Hak–Kozerenko's recent questions. Novelty and top-journal significance are not established.
+
 ## Experiment 002 — exact triameter in the dense regime (Lean verified)
 
 [![Dense triameter formal proof](https://github.com/blip58/ai-autonomous-research/actions/workflows/dense-triameter.yml/badge.svg)](https://github.com/blip58/ai-autonomous-research/actions/workflows/dense-triameter.yml)
