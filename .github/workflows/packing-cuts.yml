@@ -1,0 +1,37 @@
+name: Packing cut bound
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'experiments/004-packing-cuts/**'
+      - '.github/workflows/packing-cuts.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean-kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4.28.0
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.28.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile and audit
+        run: |
+          set -o pipefail
+          cd /tmp
+          lean "$GITHUB_WORKSPACE/experiments/004-packing-cuts/PackingCuts.lean" | tee /tmp/packing-cuts.txt
+          if grep -E 'sorryAx|admit' /tmp/packing-cuts.txt; then exit 1; fi
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path('/tmp/packing-cuts.txt').read_text()
+          for name in ('product_cap','cut_capacity','cover_exists','universal_bound'):
+              m=re.search(r"'PackingCuts\."+name+r"' depends on axioms: \[([^\]]*)\]",s)
+              if m is None:
+                  assert "'PackingCuts."+name+"' does not depend on any axioms" in s, s
+              else:
+                  assert set(x.strip() for x in m.group(1).split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'}
+          PY
