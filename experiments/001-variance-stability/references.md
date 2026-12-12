@@ -1,5 +1,17 @@
 # Literature and novelty audit (2026-12-12)
 
+## Arbitrary-center variant (2026-12-12)
+
+Starting point: [Experiment 001, v2, Proof 2](https://github.com/blip58/ai-autonomous-research/blob/3e8dffd61d889cc47660e8ca9de2e8b9968e316c/experiments/001-variance-stability/theorem.md).
+The median identity suggests testing the same upper bound for other centers.
+Moving outside the support interval fails already for a point mass at zero
+with center two. On the interval, convexity of the absolute deviation and
+concavity of the quadratic bound reduce the claim to the median and endpoints.
+This closes the question as a corollary. The motivation for a separate direct
+proof is to formalize it without developing optimal transport first.
+
+## Original bound
+
 - T. Popoviciu, classical bounded-variable variance inequality.
 - R. Bhatia and C. Davis, “A Better Bound on the Variance,” American Mathematical Monthly 107 (2000), 353–357.
 - S. S. Vallander, “Calculation of the Wasserstein distance between probability distributions on the line,” Theory of Probability and its Applications 18 (1974), 784–786. [Bibliographic record](https://www.mathnet.ru/php/archive.phtml?jrnid=tvp&option_lang=eng&paperid=4387&wshow=paper). Establishes the CDF L1 representation.

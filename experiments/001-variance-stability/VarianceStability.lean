@@ -186,6 +186,7 @@ theorem variance_absolute_deviation {Ω : Type*} [MeasurableSpace Ω]
       _ ≤ ∫ _ : Ω, 2*c*(1-c) ∂μ := by
         apply integral_mono_ae (hi.abs.sub hk) (integrable_const _)
         filter_upwards [hx] with ω h
+        change |X ω - c| - (1 - 2*c)*(X ω - c) ≤ 2*c*(1-c)
         obtain ⟨h0, h1⟩ := h
         rcases le_total c (X ω) with h | h
         · rw [abs_of_nonneg (sub_nonneg.mpr h)]
@@ -196,6 +197,7 @@ theorem variance_absolute_deviation {Ω : Type*} [MeasurableSpace Ω]
   · rw [← integral_const_mul, ← integral_const_mul, ← integral_add hi.abs hk]
     apply integral_mono_ae (hi2.const_mul 2) (hi.abs.add hk)
     filter_upwards [hx] with ω h
+    change 2*(X ω - c)^2 ≤ |X ω - c| + (1 - 2*c)*(X ω - c)
     obtain ⟨h0, h1⟩ := h
     rcases le_total c (X ω) with h | h
     · rw [abs_of_nonneg (sub_nonneg.mpr h)]
