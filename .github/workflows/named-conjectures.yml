@@ -6,6 +6,7 @@ on:
       - 'experiments/005-erdos-424/**'
       - 'experiments/006-erdos-straus/**'
       - 'experiments/007-collatz-certificates/**'
+      - 'experiments/008-txgraffiti-4/**'
       - '.github/workflows/named-conjectures.yml'
   workflow_dispatch:
 permissions:
@@ -24,6 +25,8 @@ jobs:
             theorem: Egyptian.erdos_straus_standard
           - file: experiments/007-collatz-certificates/Descent.lean
             theorem: CollatzCertificates.good_residue_descends
+          - file: experiments/008-txgraffiti-4/Friendship.lean
+            theorem: Friendship.infinite_counterexamples
     steps:
       - uses: actions/checkout@v4
       - name: Install Lean
