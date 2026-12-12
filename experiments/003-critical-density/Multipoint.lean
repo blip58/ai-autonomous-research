@@ -128,7 +128,7 @@ theorem sharp_formula (hs : ∀ x y, d x y = d y x)
 #print axioms sharp_formula
 end Multipoint
 
-/-- Critical-density graph model, with genuine shortest walks. -/
+/- Critical-density graph model, with genuine shortest walks. -/
 namespace Critical
 
 def count (f : Nat → Bool) : Nat → Nat
@@ -166,7 +166,19 @@ theorem count_union (f g : Nat → Bool) (n : Nat)
     have hh := ih (fun i hi => h i (by omega))
     have hn := h n (by omega)
     simp only [count]
-    cases hf : f n <;> cases hg : g n <;> simp [hf,hg] at * <;> omega
+    by_cases hf : f n = true
+    · by_cases hg : g n = true
+      · exact False.elim (hn ⟨hf,hg⟩)
+      · have hg' : g n = false := by simpa using hg
+        simp [hf,hg']
+        omega
+    · have hf' : f n = false := by simpa using hf
+      by_cases hg : g n = true
+      · simp [hf',hg]
+        omega
+      · have hg' : g n = false := by simpa using hg
+        simp [hf',hg']
+        omega
 
 structure Graph (n : Nat) where
   adj : Nat → Nat → Bool
@@ -341,8 +353,9 @@ theorem dist_le_walk {n : Nat} (G : Graph n) {x y l : Nat}
           cases tail with
           | step hz' hy hne' hzy tail' =>
             cases tail'
-            rename_i z
-            have hc : common G x y := ⟨z,hz,hxz,(G.symm y z).trans hzy⟩
+            have hc : common G x y := by
+              refine ⟨_,hz,hxz,?_⟩
+              exact (G.symm _ _).trans hzy
             by_cases he : x = y
             · simp [dist,he]
             · cases ha : G.adj x y <;> simp [dist,he,ha,hc]
@@ -361,7 +374,7 @@ theorem graph_bound {k : Nat} (G : Graph (2*k)) (hm : minClosed G k)
     (xs : List (Fin (2*k))) :
     2*Multipoint.energy (fun x y => dist G x.val y.val) xs + xs.length ≤
       2*xs.length*xs.length :=
-  Multipoint.sharp_formula _
+  Multipoint.sharp_formula (V := Fin (2*k)) (fun x y => dist G x.val y.val)
     (fun x y => dist_symm G x.val y.val)
     (fun x y => dist_le_three G x.val y.val)
     (fun x y h z => far_pair G hm x.isLt y.isLt z.isLt h) xs
