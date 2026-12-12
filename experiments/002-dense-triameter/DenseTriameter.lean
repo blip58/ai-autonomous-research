@@ -93,14 +93,15 @@ theorem common_closed {n k : Nat} (G : Graph n)
     {x y : Nat} (hx : x < n) (hy : y < n) :
     ∃ z < n, G.adj x z = true ∧ G.adj y z = true := by
   classical
-  by_contra h
-  have hd : ∀ z < n, ¬ (G.adj x z = true ∧ G.adj y z = true) := by
-    intro z hz hz'
-    exact h ⟨z,hz,hz'⟩
-  have hc := count_disjoint (G.adj x) (G.adj y) n hd
-  have h1 := hm x hx
-  have h2 := hm y hy
-  omega
+  by_cases h : ∃ z < n, G.adj x z = true ∧ G.adj y z = true
+  · exact h
+  · have hd : ∀ z < n, ¬ (G.adj x z = true ∧ G.adj y z = true) := by
+      intro z hz hz'
+      exact h ⟨z,hz,hz'⟩
+    have hc := count_disjoint (G.adj x) (G.adj y) n hd
+    have h1 := hm x hx
+    have h2 := hm y hy
+    omega
 
 theorem walk_exists_at_d {n k : Nat} (G : Graph n)
     (hk : n < 2*k) (hm : minClosed G k)
@@ -163,7 +164,12 @@ theorem d_le_two {n : Nat} (G : Graph n) (x y : Nat) : d G x y ≤ 2 := by
   · split <;> omega
 
 theorem d_symm {n : Nat} (G : Graph n) (x y : Nat) : d G x y = d G y x := by
-  simp [d, G.symm x y, eq_comm]
+  by_cases he : x = y
+  · subst y
+    rfl
+  · have he' : y ≠ x := Ne.symm he
+    simp only [d, he, he', if_false]
+    rw [G.symm x y]
 
 /-- Exact candidate maximum as a function of the minimum closed degree k. -/
 def bound (n k : Nat) : Nat :=
@@ -239,7 +245,7 @@ theorem count_true (n : Nat) : count (fun _ => true) n = n := by
 
 theorem count_block (r x n : Nat) (hx : x < r) (hr : r ≤ n) :
     count (fun y => decide (x = y ∨ r ≤ x ∨ r ≤ y)) n = n-r+1 := by
-  have prefix : ∀ m ≤ r,
+  have hprefix : ∀ m ≤ r,
       count (fun y => decide (x = y ∨ r ≤ x ∨ r ≤ y)) m =
         if x < m then 1 else 0 := by
     intro m
@@ -262,7 +268,7 @@ theorem count_block (r x n : Nat) (hx : x < r) (hr : r ≤ n) :
   | succ n ih =>
     by_cases he : r = n+1
     · subst r
-      rw [prefix (n+1) (by omega)]
+      rw [hprefix (n+1) (by omega)]
       simp [hx]
     · have hn : r ≤ n := by omega
       rw [count, ih hn]
@@ -275,7 +281,7 @@ theorem extremal_closed {n r : Nat} (hr : 1 ≤ r) (hrn : r ≤ n) :
   constructor
   · intro x hx
     by_cases h : x < r
-    · exact le_of_eq (count_block r x n h hrn).symm
+    · exact Nat.le_of_eq (count_block r x n h hrn).symm
     · have h' : r ≤ x := by omega
       have he : (extremal n r).adj x = (fun _ => true) := by
         funext y
