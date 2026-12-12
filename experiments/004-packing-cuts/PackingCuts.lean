@@ -483,7 +483,7 @@ theorem line_packing_bound (k h m : Nat) (hk : 1≤k)
     have hh := x.1.isLt
     exact (Nat.div_lt_iff_lt_mul (show 0<k+1 by omega)).mpr
       (by simpa [Nat.mul_comm] using hh)
-  have hh := hn.length_le_of_subset hsub
+  have hh := List.Nodup.length_le_of_subset hn hsub
   simpa using hh
 
 theorem energy_pairwise_eq {V : Type} (d e : V → V → Nat) (xs : List V)
@@ -516,7 +516,7 @@ theorem tally_const (p : V → Bool) (xs : List V) (b : Bool)
 theorem tally_append (p : V → Bool) (xs ys : List V) :
     tally p (xs++ys) = tally p xs + tally p ys := by
   induction xs with
-  | nil => rfl
+  | nil => simp [tally]
   | cons x tail ih =>
     simp only [List.cons_append,tally,ih]
     omega
@@ -632,5 +632,51 @@ theorem lower_witness (k h r : Nat) (hk : 1≤k) (hh : 1≤h) :
 
 #print axioms line_packing_bound
 #print axioms lower_witness
+
+
+/-- One vertex in each block proves that the packing number is exactly h. -/
+theorem line_packing_attains (k h m : Nat) (hk : 1≤k) (hm : 1≤m) :
+    ∃ xs : List (Vertex ((k+1)*h) m),
+      Packing (lineMetric ((k+1)*h) m) k xs ∧ xs.length=h := by
+  let f : Fin h → Vertex ((k+1)*h) m := fun i =>
+    (⟨(k+1)*i.val, Nat.mul_lt_mul_of_pos_left i.isLt (by omega)⟩, ⟨0,by omega⟩)
+  refine ⟨(List.finRange h).map f,?_,by simp⟩
+  change ((List.finRange h).map f).Pairwise (fun x y => k < lineDist x y)
+  apply List.pairwise_map.mpr
+  apply (finRange_nodup h).imp
+  intro x y hne
+  have hv : x.val ≠ y.val := fun he => hne (Fin.ext he)
+  have hd : k+1 ≤ adiff (f x).1.val (f y).1.val := by
+    change k+1 ≤ adiff ((k+1)*x.val) ((k+1)*y.val)
+    by_cases hxy : x.val < y.val
+    · have ht := Nat.mul_le_mul_left (k+1) (show x.val+1 ≤ y.val by omega)
+      rw [Nat.mul_add,Nat.mul_one] at ht
+      unfold adiff
+      omega
+    · have ht := Nat.mul_le_mul_left (k+1) (show y.val+1 ≤ x.val by omega)
+      rw [Nat.mul_add,Nat.mul_one] at ht
+      unfold adiff
+      omega
+  have hne' : f x ≠ f y := by
+    intro he
+    rw [he] at hd
+    simp [adiff] at hd
+    omega
+  unfold lineDist
+  simp only [hne',if_false]
+  omega
+
+/-- The two-sided theorem uses exactly h, not merely a packing bound. -/
+theorem finite_sharp_family (k h r : Nat) (hk : 1≤k) (hh : 1≤h) :
+    (∀ xs, Packing (lineMetric ((k+1)*h) (r+1)) k xs → xs.length≤h) ∧
+    (∃ ps, Packing (lineMetric ((k+1)*h) (r+1)) k ps ∧ ps.length=h) ∧
+    (∃ xs, xs.Nodup ∧ xs.length=r ∧
+      energy (lineMetric ((k+1)*h) (r+1)).d xs =
+        pairs r+((k+1)*h-2)*cap r) :=
+  ⟨fun xs hp => line_packing_bound k h (r+1) hk xs hp,
+   line_packing_attains k h (r+1) hk (by omega), lower_witness k h r hk hh⟩
+
+#print axioms line_packing_attains
+#print axioms finite_sharp_family
 
 end PackingCuts.Sharpness
