@@ -2,14 +2,15 @@
 
 An AI-assisted exploratory research notebook inspired by [codex-research-pipeline](https://github.com/wjmdd/codex-research-pipeline), independent of that project.
 
-## 最新证明 / Latest verified results — 2 counterexamples
+## 最新证明 / Latest verified results
 
 | 证明 / Proof | 结论 / Result | 验证 / Verification |
 |---|---|---|
 | [009 — 加权树 Narayana 多项式 / Weighted-tree Narayana polynomials](research/narayana-weighted-star/README.md) | 216 个顶点的星形树给出 Defant 问题 9.4 实根性反例；不涉及对数凹性。 | [Lean 证书](research/narayana-weighted-star/WeightedStarCertificate.lean) · [独立 Python 复核](research/narayana-weighted-star/verify.py) |
 | [010 — 量子图态验证 / Graph-state verification](research/graph-state-local-cover/PROOF.md) | 21 个顶点的反例推翻 Dangniam–Han–Zhu 猜想 1：三项指标为 (3, 4, 4)。 | [Lean 证书](research/graph-state-local-cover/LocalCoverWitness.lean) · [复现与验证说明](research/graph-state-local-cover/PROOF.md#reproduction) |
+| [011 — Sinclair 图拟阵族 / Sinclair graphic matroids](research/sinclair-graphic-family/README.md) | 证明所有 $G_t$（$t\ge3$）的加权 Hilbert 系数严格对数凹、缺陷序列单峰；不涵盖任意拟阵。 | [Lean：严格对数凹](research/sinclair-graphic-family/StrictMinConvolution.lean) · [Lean：单峰性](research/sinclair-graphic-family/DefectUnimodality.lean) |
 
-两项都有完整的数学反例论证和 Lean 内核检查过的有限计算证书。一般数学归约写在证明正文中，并非整篇端到端形式化；未做同行评审。
+009 和 010 都有完整的数学反例论证和 Lean 内核检查过的有限计算证书。一般数学归约写在证明正文中，并非整篇端到端形式化；未做同行评审。011 的两个闭式系数定理均经 Lean 内核核验，图拟阵到闭式公式的归约见正文。
 
 ## Experiments 005–008 — named conjecture round (four Lean jobs passed)
 
