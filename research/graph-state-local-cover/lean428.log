@@ -1,0 +1,39 @@
+0.0s: LocalCoverBase
+0.6s: LocalCoverJobs0
+6.9s: LocalCoverJobs3
+14.0s: LocalCoverJobs6
+21.2s: LocalCoverJobs9
+28.0s: LocalCoverJobs12
+35.5s: LocalCoverJobs15
+41.6s: LocalCoverJobs18
+49.4s: LocalCoverJobs21
+56.3s: LocalCoverJobs24
+63.6s: LocalCoverJobs27
+69.8s: LocalCoverJobs30
+76.0s: LocalCoverJobs33
+82.1s: LocalCoverJobs36
+87.4s: LocalCoverJobs39
+94.0s: LocalCoverJobs42
+100.9s: LocalCoverJobs45
+108.5s: LocalCoverJobs48
+115.4s: LocalCoverJobs51
+128.0s: LocalCoverJobs54
+135.8s: LocalCoverJobs57
+143.8s: LocalCoverJobs60
+152.3s: LocalCoverJobs63
+158.6s: LocalCoverJobs66
+164.9s: LocalCoverJobs69
+171.4s: LocalCoverJobs72
+177.5s: LocalCoverJobs75
+184.4s: LocalCoverJobs78
+192.0s: LocalCoverSearch
+'LocalCover.exhaustive' depends on axioms: [propext]
+192.4s: LocalCoverWitness
+'LocalCover.graphOK' depends on axioms: [propext]
+'LocalCover.wordsOK' does not depend on any axioms
+'LocalCover.kernelsOK' depends on axioms: [propext]
+'LocalCover.upperOK' depends on axioms: [propext]
+'LocalCover.restricted' depends on axioms: [propext]
+'LocalCover.coloringOK' depends on axioms: [propext]
+'LocalCover.certificate' depends on axioms: [propext]
+All checks passed in 200.6s.
