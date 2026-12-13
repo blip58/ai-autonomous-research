@@ -1,0 +1,16 @@
+# A branching corollary
+
+**Theorem.** Let a finite tree have edge lengths in \(\{1,2\}\). Suppose every vertex incident to a length-two edge has total degree at most two and translation coordinate one. Vertices incident only to unit edges may branch arbitrarily and have any positive integer translation coordinates. Then the Narayana sum in [Defant, Question 9.4](https://arxiv.org/html/2611.13479v2#S9.SS3) is real-rooted, hence log-concave. The condition on vertices incident to length-two edges is part of the conclusion's scope.
+
+Use the signed transform of [the binary-path proof](MIXED.md), now with \(D=\sum_v(a_v-1)+\sum_e m_e\), and with the vertex mass including \(a_v-1\). Contract each nontrivial component of doubled edges to a core. Such a component is a path of zero translation offsets with at most two unit-edge connectors, each at an endpoint. The contracted graph is a tree. Root it at a leaf, or at its only vertex if it has one. Each doubled core has at most one child. Let \((F_0,F_1)\) be a subtree's signed sum conditioned on receiving respectively zero or one unit from its parent edge. At a doubled core, the matrices in the binary-path proof show that \((p,q)\) at a leaf has nonzero first entry and ratio in the upper half-plane, and that the update \(M_kJ\) preserves both properties if the core has a child. At a root core we use \(F_0\), corresponding to no incoming mass.
+
+It remains to show the same properties for a vertex incident only to unit edges. Fix \(\operatorname{Im}X>0\). Let \(b=a_v-1\), let it have \(d\) child subtrees, each with \(w_i=F_{1,i}/F_{0,i}\) in the upper half-plane and nonzero \(F_{0,i}\). Choosing which child edges send mass to the vertex gives
+\[
+\frac{F_s}{\prod_i F_{0,i}}=
+\sum_{S\subseteq[d]} p_{b+s+|S|}(X)\prod_{i\notin S}w_i,\qquad s=0,1.
+\]
+For each such edge, if it sends mass to the vertex, its child receives zero and contributes \(F_{0,i}\); otherwise its child contributes \(F_{1,i}\).
+
+These expressions are polarizations of \(p_{b+s+d}\), evaluated at \(X+w_1,\dots,X+w_d\) and \(b+s\) further copies of \(X\). Indeed \(p_N^{(j)}=(N)_j p_{N-j}\) by [Defant, Lemma 6.1](https://arxiv.org/html/2611.13479v2#S6.SS1); a term choosing \(j\) increments has coefficient \(p_{N-j}(X)\). The lemma also states \(p_N\) is real-rooted. By upper-half-plane polarization ([Borcea and Brändén, §4](https://arxiv.org/pdf/0809.0401)), these expressions have no zeros when all arguments are in the upper half-plane. In particular \(F_0,F_1\ne0\). For any \(w\) with \(\operatorname{Im}w\ge0\), the same expression with one extra argument \(X+w\), now polarizing \(p_{b+d+1}\), is \((F_1+wF_0)/\prod_i F_{0,i}\). It is nonzero because the extra argument still has positive imaginary part. Thus \(-F_1/F_0\) is outside the closed upper half-plane, establishing the induction.
+
+At the root, the full signed sum is \(F_0\ne0\) for every \(X\) in the upper half-plane. It has real coefficients, hence only real roots. The change of variables of the binary-path theorem yields the asserted real-rootedness and log-concavity. No simplicity assertion for arbitrary branching is needed. This corollary is written mathematics using the same Lean-checked local double-core identities and classical polarization; it is not an end-to-end Lean proof.
