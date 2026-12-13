@@ -2,6 +2,15 @@
 
 An AI-assisted exploratory research notebook inspired by [codex-research-pipeline](https://github.com/wjmdd/codex-research-pipeline), independent of that project.
 
+## 最新证明 / Latest verified results — 2 counterexamples
+
+| 证明 / Proof | 结论 / Result | 验证 / Verification |
+|---|---|---|
+| [009 — 加权树 Narayana 多项式 / Weighted-tree Narayana polynomials](research/narayana-weighted-star/README.md) | 216 个顶点的星形树给出 Defant 问题 9.4 实根性反例；不涉及对数凹性。 | [Lean 证书](research/narayana-weighted-star/WeightedStarCertificate.lean) · [独立 Python 复核](research/narayana-weighted-star/verify.py) |
+| [010 — 量子图态验证 / Graph-state verification](research/graph-state-local-cover/PROOF.md) | 21 个顶点的反例推翻 Dangniam–Han–Zhu 猜想 1：三项指标为 (3, 4, 4)。 | [Lean 证书](research/graph-state-local-cover/LocalCoverWitness.lean) · [复现与验证说明](research/graph-state-local-cover/PROOF.md#reproduction) |
+
+两项都有完整的数学反例论证和 Lean 内核检查过的有限计算证书。一般数学归约写在证明正文中，并非整篇端到端形式化；未做同行评审。
+
 ## Experiments 005–008 — named conjecture round (four Lean jobs passed)
 
 [![Named conjecture partial results](https://github.com/blip58/ai-autonomous-research/actions/workflows/named-conjectures.yml/badge.svg)](https://github.com/blip58/ai-autonomous-research/actions/workflows/named-conjectures.yml)

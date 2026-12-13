@@ -1,0 +1,3 @@
+'LaguerreJet.discr_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LaguerreJet.discr_factorProduct_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LaguerreJet.no_linear_factorization_of_discr_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
