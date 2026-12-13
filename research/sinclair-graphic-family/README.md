@@ -53,10 +53,21 @@ $$
 $$
 Every kernel has strictly positive log-concavity gaps for $s\ge1$, by expansion. Multiplication by $1+z$ preserves strict log-concavity of a nonnegative sequence without internal zeros: its adjacent gap is the sum of the two neighboring original gaps and $a_i a_{i-1}-a_{i-2}a_{i+1}\ge0$, with at least one strict original gap at each positive output index (use zero padding). Repeat $s-1$ times to convolve with $B$. Finally, the pointwise minimum of positive strictly log-concave sequences on a common interval remains strictly log-concave there: use the minimizer at the center index and bound both neighbors by that same sequence. This proves the strict form of revised B for every $G_t$.
 
+## 4. Stronger conclusion: strict log-concavity of the defect itself
+
+The defect is also strictly log-concave on its positive support. After removing its initial factor $z$, expand $\binom{s}{d-1}$ by Pascal and distribute the two separate minima in the boxed formula. The shifted defect is the pointwise minimum of four convolutions with $B$, this time with kernels
+$$
+(s+1,2s+1),\quad (1,3s+1),\quad (1,s+1,2s),\quad (s+1,1,2s).
+$$
+The first three are strictly log-concave on their support; for the third the interior gap is $(s+1)^2-2s=s^2+1$. The fourth is not generally log-concave by itself. For $s\ge3$, absorb two factors of $1+z$ from $B$ into it; its new coefficients are $(s+1,2s+3,3s+3,4s+1,2s)$ with three positive gaps $s^2+6s+6$, $s^2+4s+6$, and $10s^2+2s+1$. Repeated binomial smoothing by the remaining $s-3$ factors preserves strict log-concavity. For $s=2$, the sole factor $1+z$ yields $(3,4,5,4)$; for $s=1$, the actual defect is $z+z^2$. Pointwise minimum preserves strict log-concavity at every positive index by the same minimizer argument as above, also when the supports have different lengths and are zero-padded. Thus this entire family satisfies a stronger inequality than Sinclair's unimodality question requires; this is not a claim about arbitrary matroids' defects.
+
 ## Verification
 
 - `DefectUnimodality.lean`: kernel-checked Pascal/binomial argument for the closed defect formula, all $s\ge1$.
 - `StrictMinConvolution.lean`: kernel-checked weighted closed-form identification and strict log-concavity from the four kernels, all parameters.
+- `DefectLogConcavity.lean`: kernel-checks the four-branch identification and strict log-concavity of the shifted defect for every $s\ge1$.
 - `verify_finite_ranks.py`: independent exact-rational construction of the graphic flat lattice and cyclic-space ranks for $t=3,4,5,6$; run `python3 verify_finite_ranks.py`. These checks are diagnostics; the proof is not based on a finite parameter cutoff.
 
-Lean 4.35.0, using only Std: run `lean DefectUnimodality.lean` and `lean StrictMinConvolution.lean`. The two terminal theorems use only standard Lean axioms (propext, Classical.choice, Quot.sound). The attachment identity and the application of Chahal–Gupta's weighted-series theorem are written mathematical arguments, not an end-to-end Lean formalization of matroid theory.
+Lean 4.35.0, using only Std: run `lean DefectUnimodality.lean` and `lean StrictMinConvolution.lean`. The focal Lean theorems use only standard Lean axioms (propext, Classical.choice, Quot.sound). The attachment identity and the application of Chahal–Gupta's weighted-series theorem are written mathematical arguments, not an end-to-end Lean formalization of matroid theory.
+
+To check the last file, first compile the local dependency with `lean -o StrictMinConvolution.olean StrictMinConvolution.lean`, then run `LEAN_PATH=. lean DefectLogConcavity.lean`.
