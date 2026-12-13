@@ -199,3 +199,109 @@ theorem actual_defect_unimodal (s : Nat) (hs : 1 ≤ s) : Unimodal (pad (defectS
 #print axioms actual_defect_unimodal
 end Sinclair
 
+
+namespace Sinclair
+
+theorem B_top (n : Nat) : B n n=1 := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    change B n n + B n (n+1)=1
+    rw [ih,B_overshoot _ _ (by omega)]
+
+theorem B_refl (n k : Nat) (h : k ≤ n) : B n (n-k)=B n k := by
+  induction n generalizing k with
+  | zero =>
+    have : k=0 := by omega
+    subst k
+    rfl
+  | succ n ih =>
+    cases k with
+    | zero => simpa using B_top (n+1)
+    | succ k =>
+      by_cases hh : k<n
+      · have ns : n+1-(k+1) = (n-(k+1))+1 := by omega
+        have nn : (n-(k+1))+1 = n-k := by omega
+        rw [ns]
+        change B n (n-(k+1)) + B n ((n-(k+1))+1) = B n k + B n (k+1)
+        rw [nn, ih (k+1) (by omega), ih k (by omega), Nat.add_comm]
+      · have nk : k=n := by omega
+        subst k
+        simp [B_top]
+
+def BI (n : Nat) (k : Int) : Nat := if k<0 then 0 else B n k.toNat
+
+theorem BI_cast (n k : Nat) : BI n (k:Int)=B n k := by
+  have h : ¬ (k:Int)<0 := by omega
+  simp [BI,h]
+
+theorem BI_refl (n : Nat) (k : Int) : BI n ((n:Int)-k) = BI n k := by
+  by_cases hk : k<0
+  · have hh : ¬ (n:Int)-k<0 := by omega
+    simp [BI,hk,hh,B_overshoot n ((n:Int)-k).toNat (by omega)]
+  · by_cases hh : (n:Int)-k<0
+    · simp [BI,hk,hh,B_overshoot n k.toNat (by omega)]
+    · simp only [BI,hk,hh,ite_false]
+      have ht : ((n:Int)-k).toNat=n-k.toNat := by omega
+      rw [ht]
+      exact B_refl n k.toNat (by omega)
+
+def II (m : Nat) (k : Int) : Nat := min (BI m k) (BI m (k-1))
+
+theorem II_cast (m k : Nat) : II m (k:Int)=I m k := by
+  cases k with
+  | zero => simp [II,BI,I]
+  | succ k =>
+    have hh : ((k+1:Nat):Int)-1=(k:Int) := by omega
+    simp only [II,hh,BI_cast,I]
+
+def explicitDefect (s d : Nat) : Nat :=
+  BI s ((d:Int)-1) + s*(II (s-1) ((d:Int)-1)+2*II (s-1) ((d:Int)-2))
+
+theorem explicitDefect_eq (s d : Nat) : explicitDefect s d = pad (defectShift s) d := by
+  cases d with
+  | zero => simp [explicitDefect,BI,II,pad]
+  | succ d =>
+    have h1 : ((d+1:Nat):Int)-1=(d:Int) := by omega
+    have h2 : ((d+1:Nat):Int)-2=(d:Int)-1 := by omega
+    simp only [explicitDefect,h1,h2,BI_cast,II_cast,pad,defectShift]
+    cases d with
+    | zero => simp [II,BI]
+    | succ d =>
+      have h3 : ((d+1:Nat):Int)-1=(d:Int) := by omega
+      rw [h3,II_cast]
+
+def classical (s d : Nat) : Nat :=
+  let r : Int := (s:Int)+3
+  BI s (r-d) + 6*BI s (r-d-1)+6*BI s (r-d-2)+BI s (r-d-3)
+  +s*(BI (s-1) ((d:Int)-1)+3*BI (s-1) ((d:Int)-2)+BI (s-1) ((d:Int)-3))
+
+def weighted (s d : Nat) : Nat :=
+  let r : Int := (s:Int)+3
+  BI s (r-d) + 6*BI s (r-d-1)+7*BI s (r-d-2)+BI s (r-d-3)
+  +s*(BI (s-1) ((d:Int)-1)+3*BI (s-1) ((d:Int)-2)+BI (s-1) ((d:Int)-3)
+    +II (s-1) ((d:Int)-1)+2*II (s-1) ((d:Int)-2))
+
+theorem difference (s d : Nat) : weighted s d = classical s d + explicitDefect s d := by
+  have hr2 := BI_refl s ((d:Int)-1)
+  have he : (s:Int)-((d:Int)-1)=(s:Int)+3-(d:Int)-2 := by omega
+  rw [he] at hr2
+  simp only [weighted,classical,explicitDefect,←hr2]
+  grind
+
+/-- Chahal–Gupta's weighted formula minus the independently derived classical formula
+    is unimodal for every parameter s ≥ 1. -/
+theorem published_family_formula_unimodal (s : Nat) (hs : 1 ≤ s) :
+    Unimodal (fun d => weighted s d - classical s d) := by
+  have h := actual_defect_unimodal s hs
+  have hf : (fun d => weighted s d - classical s d) = pad (defectShift s) := by
+    funext d
+    rw [difference, explicitDefect_eq]
+    omega
+  rw [hf]
+  exact h
+
+#print axioms published_family_formula_unimodal
+end Sinclair
+
+
