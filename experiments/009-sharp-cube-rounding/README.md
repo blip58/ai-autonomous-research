@@ -28,3 +28,13 @@ For comparison, each improved bound 1/2-v/M is nonnegative and at most sqrt(1/4-
 These are elementary constructive bounds. Originality is unconfirmed. The project must separately state which algebraic or finite-law lemmas are checked in Lean, and which measure-theoretic and optimal-transport assertions are proved only in this note. The target is the entire fair-marginal class E, not the uniform law on the vertices.
 
 [Lean proof](Proof.lean) · [Verification record](VERIFICATION.md) · [Reproduction instructions](../009-011-research-pipeline-pilot/README.md).
+
+## The other end of the fixed-moment range
+
+For a scalar law with prescribed (m,v), the minimum possible W₁ to the fair endpoint coin over all laws with those moments is
+
+    max(|m−1/2|, 1/2−sqrt(v)).
+
+For any fair bit Y, its cost is 1/2−E[(X−m)(2Y−1)]≥1/2−sqrt(v) by Cauchy–Schwarz; comparing the means gives the other bound. When sqrt(v)≤min(m,1−m), take equally likely atoms m±sqrt(v) and send them to 0 and 1 in order. Otherwise reflect to m≤1/2, and use the law on {0,b} with b=m+v/m and mass m/b at b. This mass is at most 1/2; send it all to 1 and fill the difference from 0. Its cost is 1/2−m. The m=0 or 1 cases are already covered by the first construction. Lean checks both lower bounds in the expectation model and the two-atom attainments.
+
+Mixtures of the two extremal laws keep the prescribed moments. Their W₁ distances to the target vary continuously: two mixture parameters s,t give laws at W₁ distance at most |s−t|, by coupling their common mass identically. Consequently every value between the displayed lower endpoint and the upper endpoint is achieved. This mixture-continuity argument, and the identification with the measure-theoretic W₁, are paper arguments, not Lean theorems in this file.

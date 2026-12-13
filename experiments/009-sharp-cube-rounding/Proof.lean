@@ -277,6 +277,190 @@ theorem cube_rational_example :
     show (1:Rat)/3 - (1/3*(1-1/3)-1/9) = 2/9 by grind] at h
   exact h
 
+/-- A fair split cannot improve on either the signed mean discrepancy
+or the covariance bound. Here t is the nonnegative square root of v. -/
+theorem cube_lower_bounds (P : CubeExpectation Ω K) (X q : Ω → K) (m v t : K)
+    (hx : ∀ z, 0 ≤ X z ∧ X z ≤ 1)
+    (hq : ∀ z, 0 ≤ q z ∧ q z ≤ 1)
+    (hm : P.E X = m) (hv : P.E (fun z => X z ^ 2) - m^2 = v)
+    (hf : P.E q = 1/2) (ht : 0 ≤ t) (ht2 : t^2 = v) :
+    let C := P.E (fun z => cubeCost (X z) (q z))
+    m - 1/2 ≤ C ∧ 1/2 - m ≤ C ∧ 1/2 - t ≤ C := by
+  let C := P.E (fun z => cubeCost (X z) (q z))
+  have h1 := P.pos (fun z => cubeCost (X z) (q z) + q z + (-1) * X z)
+    (fun z => by
+      dsimp only
+      have hz := OrderedRing.mul_nonneg (hq z).1 (show 0 ≤ 1-X z by have := (hx z).2; grind)
+      unfold cubeCost
+      rw [show (1-q z)*X z + q z*(1-X z) + q z + -1*X z = 2*(q z*(1-X z)) by grind]
+      grind)
+  have h2 := P.pos (fun z => cubeCost (X z) (q z) + X z + (-1) * q z)
+    (fun z => by
+      dsimp only
+      have hz := OrderedRing.mul_nonneg (hx z).1 (show 0 ≤ 1-q z by have := (hq z).2; grind)
+      unfold cubeCost
+      rw [show (1-q z)*X z + q z*(1-X z) + X z + -1*q z = 2*(X z*(1-q z)) by grind]
+      grind)
+  rw [P.add, P.add, P.scale] at h1 h2
+  have hcs : ∀ u : K, 0 ≤ v + u^2 + 2*u*(C-1/2) := by
+    intro u
+    have hh := P.pos
+      (fun z => (X z - m)^2 + u^2 + 2*u*cubeCost (X z) (q z) +
+        (2*u*(2*m-1))*q z + (-2*u*m))
+      (fun z => by
+        dsimp only
+        have ha := OrderedRing.mul_nonneg (hq z).1 (OrderedRing.sq_nonneg (a:=X z - m - u))
+        have hb := OrderedRing.mul_nonneg (show 0 ≤ 1-q z by have := (hq z).2; grind)
+          (OrderedRing.sq_nonneg (a:=X z - m + u))
+        rw [show (X z - m)^2 + u^2 + 2*u*cubeCost (X z) (q z) + (2*u*(2*m-1))*q z + (-2*u*m) =
+          q z * (X z-m-u)^2 + (1-q z) * (X z-m+u)^2 by unfold cubeCost; grind]
+        grind)
+    have he : P.E (fun z => (X z - m)^2) = v := by
+      rw [cube_expect_quadratic P X (fun x => (x-m)^2) 1 (-2*m) (m^2) (by intros; grind)]
+      grind
+    rw [P.add, P.add, P.add, P.add, P.const, P.scale, P.scale, P.const, he, hf] at hh
+    change 0 ≤ v + u^2 + 2*u*C + 2*u*(2*m-1)*(1/2) + -2*u*m at hh
+    rw [show v + u^2 + 2*u*C + 2*u*(2*m-1)*(1/2) + -2*u*m = v + u^2 + 2*u*(C-1/2) by grind] at hh
+    exact hh
+  change m - 1/2 ≤ C ∧ 1/2 - m ≤ C ∧ 1/2 - t ≤ C
+  have ha := hcs (1/2 - C)
+  rw [show v + (1/2-C)^2 + 2*(1/2-C)*(C-1/2) = (t-(1/2-C))*(t+(1/2-C)) by grind] at ha
+  have hb : 1/2-t ≤ C := by
+    apply Classical.byContradiction
+    intro hn
+    have hc := OrderedRing.mul_lt_mul_of_pos_right
+      (show t-(1/2-C) < 0 by grind) (show 0 < t+(1/2-C) by grind)
+    grind
+  rw [hm, hf] at h1 h2
+  exact ⟨by unfold C; grind, by unfold C; grind, hb⟩
+
+theorem cube_floor_left (m t : K) (hm : 0 ≤ m) (hm' : m ≤ 1/2)
+    (ht : 0 ≤ t) (hb : t^2 ≤ m*(1-m)) :
+    ∃ (P : CubeExpectation Bool K) (X q : Bool → K),
+      (∀ z, 0 ≤ X z ∧ X z ≤ 1) ∧ P.E X = m ∧ P.E (fun z => X z ^ 2) - m^2 = t^2 ∧
+      (∀ z, 0 ≤ q z ∧ q z ≤ 1) ∧ P.E q = 1/2 ∧
+      (P.E (fun z => cubeCost (X z) (q z)) = 1/2 - m ∨
+       P.E (fun z => cubeCost (X z) (q z)) = 1/2 - t) := by
+  cases Classical.em (t ≤ m) with
+  | inl hs =>
+    let X := fun z : Bool => if z then m+t else m-t
+    let q := fun z : Bool => if z then (1:K) else 0
+    refine ⟨cubeTwoPoint (1/2:K) (by grind) (by grind), X, q, ?_, ?_, ?_, ?_, ?_, Or.inr ?_⟩
+    · intro z; cases z <;> simp [X] <;> grind
+    · change (1-1/2)*(m-t)+1/2*(m+t) = m
+      grind
+    · change (1-1/2)*(m-t)^2 + 1/2*(m+t)^2 - m^2 = t^2
+      grind
+    · intro z; cases z <;> simp [q] <;> grind
+    · change (1-1/2)*(0:K) + 1/2*1 = 1/2
+      grind
+    · change (1-1/2)*cubeCost (m-t) 0 + 1/2*cubeCost (m+t) 1 = 1/2-t
+      unfold cubeCost
+      grind
+  | inr hs =>
+    have hsq := OrderedRing.mul_pos (show 0 < t-m by grind) (show 0 < t+m by grind)
+    rw [show (t-m)*(t+m) = t^2 - m^2 by grind] at hsq
+    have hp : 0 < m := by
+      apply Classical.byContradiction
+      intro hn
+      have hzero : m = 0 := by grind
+      rw [hzero, show (0:K)*(1-0) = 0 by grind] at hb
+      rw [hzero, show (0:K)^2 = 0 by grind] at hsq
+      grind
+    let b := m + t^2/m
+    have he : b*m = m^2 + t^2 := by unfold b; grind
+    have hb0 : 2*m < b := by
+      apply Classical.byContradiction
+      intro hn
+      have ha := OrderedRing.mul_le_mul_of_nonneg_right (show b ≤ 2*m by grind) hm
+      rw [he, show 2*m*m = 2*m^2 by grind] at ha
+      grind
+    have hb1 : b ≤ 1 := by
+      apply Classical.byContradiction
+      intro hn
+      have ha := OrderedRing.mul_lt_mul_of_pos_right (show 1 < b by grind) hp
+      rw [he] at ha
+      have he' : m*(1-m) = m-m^2 := by grind
+      rw [he'] at hb
+      grind
+    let w := m/b
+    have hp' : 0 < b := by grind
+    have hw : w*b = m := by unfold w; grind
+    have hw0 : 0 ≤ w := by
+      apply Classical.byContradiction
+      intro hn
+      have ha := OrderedRing.mul_lt_mul_of_pos_right (show w < 0 by grind) hp'
+      grind
+    have hw1 : w ≤ 1/2 := by
+      apply Classical.byContradiction
+      intro hn
+      have ha := OrderedRing.mul_lt_mul_of_pos_right (show 1/2 < w by grind) hp'
+      have he' : 2*(1/2*b) = b := by grind
+      grind
+    let r := (1/2-w)/(1-w)
+    have hk : 0 < 1-w := by grind
+    have hr : r*(1-w) = 1/2-w := by unfold r; grind
+    have hr0 : 0 ≤ r := by
+      apply Classical.byContradiction
+      intro hn
+      have ha := OrderedRing.mul_lt_mul_of_pos_right (show r < 0 by grind) hk
+      grind
+    have hr1 : r ≤ 1 := by
+      apply Classical.byContradiction
+      intro hn
+      have ha := OrderedRing.mul_lt_mul_of_pos_right (show 1 < r by grind) hk
+      grind
+    let X := fun z : Bool => if z then b else 0
+    let q := fun z : Bool => if z then 1 else r
+    refine ⟨cubeTwoPoint w hw0 (by grind), X, q, ?_, ?_, ?_, ?_, ?_, Or.inl ?_⟩
+    · intro z; cases z <;> simp [X] <;> grind
+    · change (1-w)*0 + w*b = m
+      grind
+    · change (1-w)*0^2 + w*b^2 - m^2 = t^2
+      grind
+    · intro z; cases z <;> simp [q] <;> grind
+    · change (1-w)*r + w*1 = 1/2
+      grind
+    · change (1-w)*cubeCost 0 r + w*cubeCost b 1 = 1/2-m
+      unfold cubeCost
+      grind
+
+/-- The lower envelope max(|m-1/2|, 1/2-t) is attained. Together with
+cube_lower_bounds, equality to any one of the three lower bounds suffices. -/
+theorem cube_floor_sharp (m t : K) (hm : 0 ≤ m) (hm' : m ≤ 1)
+    (ht : 0 ≤ t) (hb : t^2 ≤ m*(1-m)) :
+    ∃ (P : CubeExpectation Bool K) (X q : Bool → K),
+      (∀ z, 0 ≤ X z ∧ X z ≤ 1) ∧ P.E X = m ∧ P.E (fun z => X z ^ 2) - m^2 = t^2 ∧
+      (∀ z, 0 ≤ q z ∧ q z ≤ 1) ∧ P.E q = 1/2 ∧
+      (P.E (fun z => cubeCost (X z) (q z)) = m - 1/2 ∨
+       P.E (fun z => cubeCost (X z) (q z)) = 1/2 - m ∨
+       P.E (fun z => cubeCost (X z) (q z)) = 1/2 - t) := by
+  cases Classical.em (m ≤ 1/2) with
+  | inl hs =>
+    obtain ⟨P, X, q, hx, hμ, hv, hq, hf, ha⟩ := cube_floor_left m t hm hs ht hb
+    exact ⟨P, X, q, hx, hμ, hv, hq, hf, Or.inr ha⟩
+  | inr hs =>
+    have hprod : (1-m)*(1-(1-m)) = m*(1-m) := by grind
+    obtain ⟨P, X, q, hx, hμ, hv, hq, hf, ha⟩ :=
+      cube_floor_left (1-m) t (by grind) (by grind) ht (by rw [hprod]; exact hb)
+    refine ⟨P, fun z => 1-X z, fun z => 1-q z, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · intro z; have := hx z; grind
+    · rw [cube_expect_quadratic P X (fun x => 1-x) 0 (-1) 1 (by intros; grind)]
+      grind
+    · rw [cube_expect_quadratic P X (fun x => (1-x)^2) 1 (-2) 1 (by intros; grind)]
+      grind
+    · intro z; have := hq z; grind
+    · rw [cube_expect_quadratic P q (fun x => 1-x) 0 (-1) 1 (by intros; grind)]
+      grind
+    · have he : (fun z => cubeCost (1-X z) (1-q z)) = (fun z => cubeCost (X z) (q z)) := by
+        apply funext
+        intro z
+        unfold cubeCost
+        grind
+      dsimp only
+      rw [he]
+      grind
+
 #print axioms cube_radius_facts
 #print axioms cube_round_admissible
 #print axioms cube_expect_quadratic
@@ -289,3 +473,6 @@ theorem cube_rational_example :
 #print axioms cube_extremal_geometry
 #print axioms cube_sharp_moments
 #print axioms cube_rational_example
+#print axioms cube_lower_bounds
+#print axioms cube_floor_left
+#print axioms cube_floor_sharp
