@@ -1,0 +1,41 @@
+name: Independent strict hypercube verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/karpas-hypercube/**'
+      - '.github/workflows/hypercube-strict.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  strict-lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check source identity and strict kernel
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/research/karpas-hypercube"
+          lean --version
+          echo 'f9c3ed6a6968ad798f00fbe96d0dc33240d57b74a95633f8ee7b3ce29df32afb  SimultaneousSubcubes.lean' | sha256sum -c -
+          lean --trust=0 -DwarningAsError=true --stdin < SimultaneousSubcubes.lean | tee /tmp/subcubes-audit.txt
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path('/tmp/subcubes-audit.txt').read_text()
+          assert 'sorryAx' not in s, s
+          for name in ('exists_weights','exists_invariant','forced_neighbor','norm_mod','square','one_component'):
+              name='Subcube.'+name
+              m=re.search(r"'"+re.escape(name)+r"' depends on axioms: \[([^\]]*)\]",s)
+              if m is None:
+                  assert "'"+name+"' does not depend on any axioms" in s,s
+              else:
+                  assert set(x.strip() for x in m.group(1).split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'},m.group(0)
+          print('All six theorem axiom audits passed.')
+          PY
