@@ -22,9 +22,11 @@ jobs:
         run: |
           set -euo pipefail
           cd "$GITHUB_WORKSPACE/research/karpas-hypercube"
-          lean --version
+          elan toolchain install leanprover/lean4:v4.35.0
+          lean +leanprover/lean4:v4.35.0 --version | tee /tmp/lean-version.txt
+          grep -F 'version 4.35.0,' /tmp/lean-version.txt
           echo 'f9c3ed6a6968ad798f00fbe96d0dc33240d57b74a95633f8ee7b3ce29df32afb  SimultaneousSubcubes.lean' | sha256sum -c -
-          lean --trust=0 -DwarningAsError=true --stdin < SimultaneousSubcubes.lean | tee /tmp/subcubes-audit.txt
+          lean +leanprover/lean4:v4.35.0 --trust=0 -DwarningAsError=true --stdin < SimultaneousSubcubes.lean | tee /tmp/subcubes-audit.txt
           python - <<'PY'
           import re
           from pathlib import Path
