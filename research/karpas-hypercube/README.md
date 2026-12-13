@@ -36,7 +36,11 @@ It is nonempty since \(dm>d\). If \(x\in D_J\) with witness g then \(dm\nmid q_j
 Use Lean **4.35.0**:
 
 ```sh
-lean --trust=0 -DwarningAsError=true --stdin < SimultaneousSubcubes.lean
+lean +leanprover/lean4:v4.35.0 --trust=0 -DwarningAsError=true --stdin < SimultaneousSubcubes.lean
 ```
 
 Two independent strict replays passed. The main theorem uses only `propext`, `Classical.choice`, and `Quot.sound`. File SHA-256: `f9c3ed6a6968ad798f00fbe96d0dc33240d57b74a95633f8ee7b3ce29df32afb`. The explicit construction at equality is part of the written proof; the strict implication is the formalized theorem.
+
+## Independent replay (2026-12-13)
+
+[Strict CI replay](https://github.com/blip58/ai-autonomous-research/actions/runs/49120106209) passed with the original proof SHA-256 and explicit Lean 4.35.0 selection. See [VERIFICATION.md](VERIFICATION.md) for the actual axiom audit and [check_subcubes.py](check_subcubes.py) for the exhaustive small-cube test (92,967 strict cases). The proof source is unchanged. Human peer review and a full priority audit remain outstanding.
