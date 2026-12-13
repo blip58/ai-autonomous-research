@@ -6,6 +6,7 @@ An AI-assisted exploratory research notebook inspired by [codex-research-pipelin
 
 | 证明 / Proof | 结论 / Result | 验证 / Verification |
 |---|---|---|
+| [012 — Karpas 超立方体猜想 / Karpas hypercube conjecture](research/karpas-hypercube/README.md) | 完整证明 2017 年原帖猜想 1：删点少于阈值时，同一普通连通分量包含所有方向的指定维数子立方体；不涉及猜想 2。 | [Lean 完整证明](research/karpas-hypercube/SimultaneousSubcubes.lean) |
 | [009 — 加权树 Narayana 多项式 / Weighted-tree Narayana polynomials](research/narayana-weighted-star/README.md) | 216 个顶点的星形树给出 Defant 问题 9.4 实根性反例；不涉及对数凹性。 | [Lean 证书](research/narayana-weighted-star/WeightedStarCertificate.lean) · [独立 Python 复核](research/narayana-weighted-star/verify.py) |
 | [010 — 量子图态验证 / Graph-state verification](research/graph-state-local-cover/PROOF.md) | 21 个顶点的反例推翻 Dangniam–Han–Zhu 猜想 1：三项指标为 (3, 4, 4)。 | [Lean 证书](research/graph-state-local-cover/LocalCoverWitness.lean) · [复现与验证说明](research/graph-state-local-cover/PROOF.md#reproduction) |
 | [011 — Sinclair 图拟阵族 / Sinclair graphic matroids](research/sinclair-graphic-family/README.md) | 证明所有 $G_t$（$t\ge3$）的加权 Hilbert 系数严格对数凹、缺陷序列单峰；不涵盖任意拟阵。 | [Lean：严格对数凹](research/sinclair-graphic-family/StrictMinConvolution.lean) · [Lean：单峰性](research/sinclair-graphic-family/DefectUnimodality.lean) |
